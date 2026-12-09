@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>그랩 더 마이크 — 가사 단어 노래 파티 게임</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Jua&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+:root{
+  --bg:#0d0b14;--panel:#17131f;--line:#2b2438;--text:#f5f0ff;--dim:#9a90ad;
+  --pink:#ff3d9a;--mint:#2ef2c9;--yellow:#ffd23f;--purple:#9b5cff;--red:#ff5a5a;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:'Jua',system-ui,sans-serif;overflow-x:hidden;
+  background-image:radial-gradient(circle at 15% 10%,#ff3d9a22,transparent 40%),radial-gradient(circle at 85% 90%,#2ef2c922,transparent 40%)}
+button{font-family:inherit;cursor:pointer;border:none}
+input,select,textarea{font-family:inherit;font-size:16px}
+.screen{display:none;min-height:100vh;padding:20px}
+.screen.on{display:block}
+.neon-title{font-family:'Do Hyeon',sans-serif;line-height:1;text-align:center}
+.neon-pink{color:#fff;text-shadow:0 0 4px var(--pink),0 0 14px #ff3d9a99}
+.neon-mint{color:#fff;text-shadow:0 0 4px var(--mint),0 0 14px #2ef2c999}
+.neon-yellow{color:#fff;text-shadow:0 0 4px var(--yellow),0 0 12px #ffd23f99}
+.box{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:18px}
+.nbox-pink{border-color:var(--pink);box-shadow:0 0 14px #ff3d9a55,inset 0 0 14px #ff3d9a22}
+.nbox-mint{border-color:var(--mint);box-shadow:0 0 14px #2ef2c955,inset 0 0 14px #2ef2c922}
+.nbox-yellow{border-color:var(--yellow);box-shadow:0 0 14px #ffd23f55,inset 0 0 14px #ffd23f22}
+.btn{padding:14px 22px;border-radius:14px;font-size:20px;color:#14101c;font-weight:normal;transition:transform .08s,filter .2s}
+.btn:active{transform:scale(.96)}
+.btn:disabled{filter:grayscale(1) brightness(.5);cursor:not-allowed}
+.b-pink{background:var(--pink);color:#fff;box-shadow:0 0 16px #ff3d9a88}
+.b-mint{background:var(--mint);box-shadow:0 0 16px #2ef2c988}
+.b-yellow{background:var(--yellow);box-shadow:0 0 16px #ffd23f88}
+.b-ghost{background:transparent;color:var(--text);border:2px solid var(--line)}
+.b-red{background:var(--red);color:#fff;box-shadow:0 0 16px #ff5a5a88}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.center{text-align:center}
+.dim{color:var(--dim)}
+.wrap{max-width:1200px;margin:0 auto}
+h2{font-size:24px;margin-bottom:12px;font-weight:normal}
+b,strong{font-weight:normal;color:var(--yellow)}
+label.opt{display:flex;align-items:center;gap:8px;font-size:18px;padding:6px 0}
+label.opt input[type=checkbox]{width:22px;height:22px;accent-color:var(--pink)}
+select,input[type=text],input[type=number],textarea{background:#0f0c16;color:var(--text);border:2px solid var(--line);border-radius:10px;padding:10px}
+textarea{width:100%;min-height:110px;resize:vertical}
+.footer{text-align:center;color:var(--dim);font-size:14px;margin-top:28px}
+.footer a{color:var(--mint)}
+
+/* HOME */
+.home-logo{margin:30px 0 8px}
+.home-logo .l1{font-size:clamp(54px,12vw,120px);font-family:'Black Han Sans',sans-serif}
+.home-logo .l2{font-size:clamp(28px,6vw,56px);margin-top:6px}
+.home-sub{text-align:center;font-size:20px;color:var(--yellow);margin-bottom:28px}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;max-width:860px;margin:0 auto}
+.menu .card{cursor:pointer;text-align:center;padding:24px 16px;transition:transform .15s}
+.menu .card:hover{transform:translateY(-4px)}
+.menu .card .ic{font-size:52px}
+.menu .card .t{font-size:28px;margin:4px 0 8px;font-family:'Do Hyeon',sans-serif}
+.menu .card .d{color:var(--dim);font-size:15px}
+
+/* setup */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.pinput{display:flex;align-items:center;gap:8px}
+.pinput .dot,.dot{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor}
+.pinput input{flex:1;min-width:0}
+.set-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:700px){.set-grid{grid-template-columns:1fr}}
+
+.setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.setup-grid #settingsPanel{margin-top:0!important}
+.setup-grid .set-grid{grid-template-columns:1fr;gap:0}
+@media(max-width:860px){.setup-grid{grid-template-columns:1fr}}
+.setup-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+/* lobby */
+.code{font-family:'Black Han Sans';font-size:clamp(60px,10vw,110px);letter-spacing:10px}
+.joined{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{display:flex;align-items:center;gap:6px;background:#0f0c16;border:2px solid var(--line);border-radius:999px;padding:6px 12px;font-size:18px}
+.chip .x{background:none;color:var(--dim);font-size:18px;padding:0 2px}
+.qr{background:#fff;padding:8px;border-radius:12px;width:170px;height:170px}
+
+/* GAME */
+#game{padding:12px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.topbar .ttl{font-family:'Black Han Sans';font-size:28px}
+.topbar .info{font-size:20px;color:var(--yellow)}
+.gmain{display:grid;grid-template-columns:minmax(320px,38%) 1fr;gap:14px;align-items:start}
+@media(max-width:900px){.gmain{grid-template-columns:1fr}}
+.stage{display:flex;flex-direction:column;gap:12px}
+.wordcard{position:relative;border-radius:22px;min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;
+  background:linear-gradient(145deg,#2ef2c9,#19c9a6);color:#0d0b14;box-shadow:0 0 30px #2ef2c977;transition:transform .4s}
+.wordcard.back{background:linear-gradient(145deg,#ff3d9a,#d61f7c);color:#fff;box-shadow:0 0 30px #ff3d9a77}
+.wordcard .w{font-family:'Do Hyeon',sans-serif;font-size:clamp(56px,8vw,110px);line-height:1.05;text-align:center;word-break:keep-all}
+.wordcard .steps{position:absolute;top:12px;right:16px;display:flex;gap:4px}
+.wordcard .steps span{width:20px;height:20px;border-radius:50%;background:#0d0b14;opacity:.85}
+.wordcard .stepTxt{position:absolute;bottom:10px;right:16px;font-size:18px;opacity:.8}
+.wordcard .backlogo{font-family:'Black Han Sans';font-size:54px;text-align:center;line-height:1}
+.flip{animation:flip .45s}
+@keyframes flip{0%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
+.status{min-height:120px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.status .big{font-family:'Do Hyeon',sans-serif;font-size:clamp(30px,4vw,48px)}
+.status .msg{font-size:20px;color:var(--dim)}
+.cond{display:inline-block;background:var(--yellow);color:#14101c;border-radius:10px;padding:6px 12px;font-size:20px;margin-top:4px}
+.timer{font-family:'Do Hyeon',sans-serif;font-size:60px;color:var(--yellow)}
+.timer.out{color:var(--red);animation:blink .5s infinite alternate}
+@keyframes blink{to{opacity:.3}}
+.mic{font-size:80px;display:inline-block;filter:drop-shadow(0 0 14px var(--pink))}
+.mic.wobble{animation:wob .6s infinite}
+@keyframes wob{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+.grabgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.grabbtn{padding:12px 8px;border-radius:12px;font-size:20px;color:#fff;border:3px solid currentColor;background:#0f0c16;display:flex;align-items:center;justify-content:center;gap:6px}
+.grabbtn span{color:#fff}
+.grabbtn:disabled{opacity:.35}
+.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ctrl .btn{font-size:24px;padding:18px}
+.board{padding:12px}
+.lane{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.lane:last-child{border-bottom:none}
+.lane .nm{width:120px;flex:none;display:flex;align-items:center;gap:6px;font-size:19px;overflow:hidden;white-space:nowrap}
+.lane .nm .mute{font-size:18px}
+.lane.holder .nm{color:var(--yellow)}
+.cells{flex:1;display:flex;gap:3px}
+.cell{flex:1;min-width:0;height:38px;border-radius:7px;background:#221c2e;display:flex;align-items:center;justify-content:center;font-size:16px;position:relative}
+.cell.start{background:#2b2438}
+.cell.goal{background:linear-gradient(135deg,#ffd23f,#ff9f1c);color:#14101c}
+.cell.sp-solo{background:#3a1d33}
+.cell.sp-group{background:#1d2f3a}
+.cell.sp-dance{background:#3a351d}
+.cell .tok{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 10px currentColor;position:absolute}
+.lane .adj{display:flex;gap:2px}
+.lane .adj button{background:#221c2e;color:var(--dim);width:26px;height:26px;border-radius:6px;font-size:16px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:15px;color:var(--dim);margin-top:8px}
+.hide-adj .adj{display:none}
+
+@media (min-width:901px) and (max-height:820px){
+  .wordcard{min-height:170px;padding:12px}
+  .wordcard .w{font-size:clamp(48px,6.5vw,84px)}
+  .status{min-height:0;padding:12px}
+  .status .big{font-size:clamp(26px,3vw,38px)}
+  .mic{font-size:52px}
+  .timer{font-size:44px}
+  .stage{gap:8px}
+  .ctrl .btn{padding:12px;font-size:22px}
+  #game .btn{padding-top:10px;padding-bottom:10px}
+}
+/* buzzers (한 화면 모드) */
+#buzzers{display:none;margin-top:14px;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+#buzzers.on{display:grid}
+#buzzers.narrow{margin-top:0;grid-template-columns:repeat(2,1fr);gap:10px}
+#buzzers.narrow .buzz{min-height:clamp(120px,18vh,180px);font-size:clamp(28px,8vw,44px)}
+#buzzers.narrow .buzz .bic{font-size:clamp(34px,10vw,56px)}
+.buzz{min-height:clamp(120px,22vh,230px);border-radius:24px;font-family:'Do Hyeon',sans-serif;font-size:clamp(28px,3vw,52px);color:#fff;
+  border:4px solid currentColor;background:#0f0c16;box-shadow:0 0 18px currentColor,inset 0 0 26px #0008;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .06s}
+.buzz span{color:#fff;text-shadow:0 0 6px rgba(255,255,255,.25);white-space:nowrap;max-width:94%;display:block;overflow:hidden}
+.buzz small{font-family:'Jua';font-size:clamp(13px,1.3vw,20px);color:var(--dim);white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+#buzzers.many .buzz{min-height:clamp(100px,17vh,190px)}
+.buzz .bic{font-size:clamp(34px,3.6vw,64px);line-height:1}
+.buzz:active{transform:scale(.95)}
+.buzz:disabled{opacity:.3;box-shadow:none}
+#voiceInd{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:65;background:#000c;border:2px solid var(--pink);border-radius:999px;padding:6px 16px;font-size:17px;display:none;box-shadow:0 0 14px #ff3d9a66}
+#voiceInd.on{display:block}
+#voiceInd.hostin{max-width:none;margin:0 0 10px}
+#voiceInd.inflow{position:static;transform:none;margin:8px auto 0;border-radius:14px;width:100%;max-width:520px;text-align:left;line-height:1.9}
+.vset{margin-top:8px;text-align:left;font-size:15px;color:var(--dim);background:#0f0c16;border:2px solid var(--line);border-radius:14px;padding:8px 12px;max-width:520px;margin-left:auto;margin-right:auto}
+.vset summary{cursor:pointer;color:var(--text)}
+.vset .vrow{margin-top:6px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.vset .btn{padding:5px 12px;font-size:14px}
+.lychip{background:#0f0c16;border:2px solid var(--line);border-radius:999px;padding:6px 12px;font-size:17px;color:var(--text)}
+.lychip small{color:var(--dim);font-size:13px;margin-left:4px}
+.lychip.on{border-color:var(--pink);background:#ff3d9a33}
+.lychip.hook{border-color:#2ef2c977}
+.lychip.has{opacity:.45}
+.meter{display:inline-block;width:70px;height:8px;background:#2b2438;border-radius:4px;overflow:hidden;vertical-align:middle;margin-left:6px}
+.meter i{display:block;height:100%;width:0;background:var(--mint);transition:width .06s linear}
+#voiceInd button{background:var(--mint);color:#14101c;border-radius:999px;padding:4px 12px;font-size:16px;margin-left:6px}
+/* client */
+#client{padding:14px;text-align:center}
+.cl-word{font-family:'Do Hyeon',sans-serif;font-size:clamp(48px,14vw,90px);margin:6px 0;word-break:keep-all}
+.bigmic{width:min(78vw,340px);height:min(78vw,340px);border-radius:50%;font-size:clamp(90px,26vw,150px);margin:18px auto;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 35% 30%,#ff7dbd,#ff3d9a 55%,#b0135f);box-shadow:0 0 40px #ff3d9aaa,inset 0 -10px 30px #0004;color:#fff;transition:transform .08s}
+.bigmic:active{transform:scale(.94)}
+.bigmic:disabled{background:#2b2438;box-shadow:none;filter:grayscale(1)}
+.bigmic.mine{background:radial-gradient(circle at 35% 30%,#7dffe5,#2ef2c9 55%,#12a487);box-shadow:0 0 50px #2ef2c9cc}
+.cl-state{font-size:24px;min-height:34px}
+
+/* overlay */
+.ov{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.ov.on{display:flex}
+.ov .box{max-width:720px;width:100%;max-height:90vh;overflow:auto}
+.rules p,.rules li{font-size:18px;line-height:1.6}
+.rules ol,.rules ul{padding-left:22px}
+.rules h3{color:var(--mint);margin:14px 0 6px;font-size:21px}
+.win-name{font-family:'Do Hyeon',sans-serif;font-size:clamp(50px,10vw,100px)}
+.rank{font-size:20px;margin-top:10px;line-height:1.7}
+.confetti{position:fixed;top:-20px;width:10px;height:16px;z-index:60;animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000d;border:2px solid var(--mint);padding:10px 18px;border-radius:12px;font-size:18px;z-index:70;display:none}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<section id="home" class="screen on">
+  <div class="home-logo neon-title">
+    <div class="l1 neon-pink">GRAB THE MIC</div>
+    <div class="l2 neon-mint">그랩 더 마이크</div>
+  </div>
+  <p class="home-sub">단어를 보고 가장 먼저 마이크를 잡아, 그 단어가 들어간 노래를 불러라!</p>
+  <div class="menu">
+    <div class="card box nbox-pink" onclick="goLocalSetup()"><div class="t">한 화면 모드</div><div class="d">TV·노트북·태블릿 하나로 다 같이!<br>떠오르면 화면 속 내 이름 버튼을 가장 먼저 탭!</div></div>
+    <div class="card box nbox-mint" onclick="goHost()"><div class="t">온라인 방 만들기</div><div class="d">큰 화면에 보드를 띄우고<br>모두 각자 폰으로 마이크 버튼!</div></div>
+    <div class="card box nbox-yellow" onclick="goJoin()"><div class="t">방 참가하기</div><div class="d">방 코드를 입력하고 내 폰을 마이크로!</div></div>
+  </div>
+  <div class="row" style="justify-content:center;margin-top:20px">
+    <button class="btn b-ghost" onclick="openRules()">규칙 보기</button>
+  </div>
+  <div class="footer">made by m00n · <a href="https://m00n-ssaem.github.io/site/" target="_blank">m00n 웹앱 모음</a></div>
+</section>
+
+<!-- SETTINGS PANEL (moved between screens) -->
+<div id="settingsHolder" style="display:none">
+<div id="settingsPanel" class="box" style="margin-top:14px">
+  <h2>게임 설정</h2>
+  <div class="set-grid">
+    <div>
+      <label class="opt">보드 길이
+        <select id="sLen"><option value="8">짧게 (8칸)</option><option value="12">보통 (12칸)</option><option value="16">길게 (16칸)</option><option value="20">아주 길게 (20칸)</option></select>
+      </label>
+      <label class="opt">노래 시작 제한 시간
+        <select id="sTimer"><option value="0">끄기</option><option value="5">5초</option><option value="10">10초</option><option value="15">15초</option></select>
+      </label>
+      <label class="opt"><input type="checkbox" id="sSpecial"> 특수 칸 사용 (솔로·그룹·댄스곡 조건)</label>
+    </div>
+    <div>
+      <div class="row" style="gap:8px;margin:2px 0 6px">
+        <span class="dim" style="font-size:16px">빠른 설정</span>
+        <button class="btn b-ghost preset" style="padding:6px 12px;font-size:16px" onclick="applyPreset('basic')">기본</button>
+        <button class="btn b-ghost preset" style="padding:6px 12px;font-size:16px" onclick="applyPreset('pop')">노래방 인기곡</button>
+        <button class="btn b-ghost preset" style="padding:6px 12px;font-size:16px" onclick="applyPreset('kid')">동요</button>
+      </div>
+      <label class="opt"><input type="checkbox" id="sBasic"> 기본 우리말 단어</label>
+      <label class="opt"><input type="checkbox" id="sPop"> 노래방 인기곡 단어 <span class="dim" style="font-size:15px">(인기곡 후렴에 나오는 말)</span></label>
+      <label class="opt"><input type="checkbox" id="sKid"> 동요 단어 <span class="dim" style="font-size:15px">(음악 교과서·유치원 동요)</span></label>
+      <label class="opt"><input type="checkbox" id="sEng"> 영어 가사 단어 (love, baby…)</label>
+      <label class="opt">부를 수 있는 노래
+        <select id="sSongs"><option value="any">아무 노래나</option><option value="kid">동요만</option><option value="pop">가요만 (동요 X)</option></select>
+      </label>
+      <label class="opt"><input type="checkbox" id="sEasy"> 쉬운 단어만 (자주 나오는 단어)</label>
+      <label class="opt"><input type="checkbox" id="sVoice"> 음성 방송 <span class="dim" style="font-size:15px">(온라인 방 — 마이크 잡은 사람 목소리만 모두에게. 같은 방이면 한 기기만 소리를 켜 두세요)</span></label>
+    </div>
+  </div>
+  <details style="margin-top:8px" id="lyDetails">
+    <summary style="cursor:pointer;font-size:18px">노래 가사로 단어 만들기</summary>
+    <p class="dim" style="margin:6px 0;line-height:1.5">멜론·지니 등에서 가사를 복사해 붙여 넣으면 여러 번 반복되는(후렴) 단어를 찾아 줘요. 쓸 단어만 골라 추가하세요.
+      가사는 저장되지 않고, 고른 단어만 '나만의 단어'에 들어가요.</p>
+    <input type="text" id="lyTitle" placeholder="곡 제목 (제목에 든 단어는 자동으로 빼요)" style="width:100%;margin-bottom:6px">
+    <textarea id="lyText" placeholder="여기에 가사 전체를 붙여 넣으세요"></textarea>
+    <div class="row" style="margin-top:6px">
+      <button class="btn b-mint" style="padding:8px 16px;font-size:16px" onclick="lyFind()">단어 찾기</button>
+      <span class="dim" id="lyInfo" style="font-size:15px"></span>
+    </div>
+    <div id="lyChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
+    <div class="row" id="lyAddRow" style="margin-top:8px;display:none">
+      <button class="btn b-pink" style="padding:8px 16px;font-size:16px" onclick="lyAdd()">고른 단어 추가 (<span id="lySel">0</span>개)</button>
+      <button class="btn b-ghost" style="padding:8px 16px;font-size:16px" onclick="lyClear()">지우고 다음 곡</button>
+    </div>
+  </details>
+  <details style="margin-top:8px" id="customDetails">
+    <summary style="cursor:pointer;font-size:18px">나만의 단어 추가하기</summary>
+    <p class="dim" style="margin:6px 0">한 줄에 하나씩. 쉼표 뒤에 칸 수(1~3)를 적을 수 있어요. 예) <b>떡볶이,3</b></p>
+    <textarea id="sCustom" placeholder="떡볶이,3&#10;노래방,2&#10;여행"></textarea>
+    <label class="opt"><input type="checkbox" id="sOnlyCustom"> 추가한 단어만 사용</label>
+  </details>
+  <p class="dim" id="deckCount" style="margin-top:6px"></p>
+</div>
+
+</div>
+
+<!-- LOCAL SETUP -->
+<section id="localSetup" class="screen">
+  <div class="wrap">
+    <div class="setup-head">
+      <button class="btn b-ghost" onclick="show('home')">← 처음으로</button>
+      <div class="neon-title neon-pink" style="font-size:34px">한 화면 모드</div>
+      <button class="btn b-pink" style="font-size:24px;padding:14px 32px" onclick="startLocal()">게임 시작!</button>
+    </div>
+    <div class="setup-grid">
+      <div class="box nbox-pink">
+        <div class="row" style="justify-content:space-between">
+          <h2 style="margin:0">참가자</h2>
+          <label class="opt">인원 <select id="pCount"></select></label>
+        </div>
+        <p class="dim" style="margin:4px 0 10px">참가자 이름이나 팀 이름을 적어 주세요. (2~10명)</p>
+        <div class="pgrid" id="pInputs"></div>
+      </div>
+      <div id="localSettingsSlot"></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOST LOBBY -->
+<section id="hostLobby" class="screen">
+  <div class="wrap">
+    <div class="setup-head">
+      <button class="btn b-ghost" onclick="leaveHost()">← 처음으로</button>
+      <div class="neon-title neon-mint" style="font-size:34px">온라인 방</div>
+      <button class="btn b-mint" id="hostStartBtn" style="font-size:24px;padding:14px 32px" onclick="startHost()">게임 시작!</button>
+    </div>
+    <div class="setup-grid">
+      <div class="box nbox-mint">
+        <div class="row" style="justify-content:space-around;gap:20px">
+          <div class="center">
+            <div class="dim" style="font-size:20px">방 코드</div>
+            <div class="code neon-mint" id="hostCode">----</div>
+            <div class="dim" id="hostLink" style="font-size:15px;word-break:break-all"></div>
+            <div class="row" style="justify-content:center;margin-top:10px">
+              <button class="btn b-ghost" style="padding:8px 14px;font-size:16px" onclick="openQR()">QR 크게 보기</button>
+              <button class="btn b-ghost" style="padding:8px 14px;font-size:16px" onclick="copyLink()">링크 복사</button>
+            </div>
+          </div>
+          <img class="qr" id="hostQR" alt="QR" style="cursor:zoom-in" onclick="openQR()" title="눌러서 크게 보기">
+        </div>
+        <h2 style="margin-top:14px">들어온 사람 <span id="joinCount" class="dim"></span></h2>
+        <div class="joined" id="joinedList"><span class="dim">참가자를 기다리는 중… 폰으로 QR을 찍거나 방 코드를 입력하세요</span></div>
+      </div>
+      <div id="hostSettingsSlot"></div>
+    </div>
+  </div>
+</section>
+
+<!-- JOIN -->
+<section id="join" class="screen">
+  <div class="wrap" style="max-width:460px">
+    <button class="btn b-ghost" onclick="show('home')">← 처음으로</button>
+    <div class="neon-title neon-yellow" style="font-size:40px;margin:20px 0">방 참가하기</div>
+    <div class="box nbox-yellow">
+      <label class="dim">방 코드</label>
+      <input type="text" id="jCode" maxlength="4" inputmode="numeric" style="width:100%;font-size:34px;text-align:center;letter-spacing:8px;margin:6px 0 14px" placeholder="0000">
+      <label class="dim">이름</label>
+      <input type="text" id="jName" maxlength="8" style="width:100%;font-size:24px;margin:6px 0 16px" placeholder="닉네임">
+      <button class="btn b-yellow" style="width:100%;font-size:24px" onclick="joinRoom()">입장하기</button>
+      <p class="dim center" id="jErr" style="margin-top:10px;color:var(--red)"></p>
+    </div>
+  </div>
+</section>
+
+<!-- GAME (local & host) -->
+<section id="game" class="screen">
+  <div class="topbar">
+    <div class="row">
+      <button class="btn b-ghost" style="padding:8px 14px;font-size:16px" onclick="quitGame()">✕ 나가기</button>
+      <div class="ttl neon-pink">GRAB THE MIC</div>
+      <span id="gCodeTag" class="dim" style="font-size:18px"></span>
+      <span id="gJoinBtns" style="display:none">
+        <button class="btn b-ghost" style="padding:8px 14px;font-size:16px" onclick="openQR()">QR</button>
+        <button class="btn b-ghost" style="padding:8px 14px;font-size:16px" onclick="copyLink()">링크 복사</button>
+      </span>
+    </div>
+    <div class="row">
+      <div class="info" id="gRound"></div>
+      <button class="btn b-ghost" style="padding:8px 14px;font-size:16px" onclick="openRules()">규칙</button>
+      <button class="btn b-ghost" style="padding:8px 14px;font-size:16px" onclick="toggleAdj()">칸 조정</button>
+      <button class="btn b-ghost" style="padding:8px 14px;font-size:16px" onclick="toggleFS()">전체화면</button>
+    </div>
+  </div>
+  <div class="gmain">
+    <div class="stage">
+      <div id="wordcard" class="wordcard back"></div>
+      <div class="box status" id="gStatus"></div>
+      <div id="gControls"></div>
+    </div>
+    <div id="rightCol">
+      <div class="box board hide-adj" id="board"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </div>
+  <div id="buzzers"></div>
+</section>
+
+<!-- CLIENT -->
+<section id="client" class="screen">
+  <div class="row" style="justify-content:space-between">
+    <span class="dim" id="cMe"></span>
+    <span class="dim" id="cPos"></span>
+  </div>
+  <div id="cVoiceBar" style="display:none;margin-top:8px">
+    <button class="btn b-mint" style="width:100%;font-size:18px" onclick="prepareVoice()">음성 방송 준비하기 (마이크 허용 + 소리 켜기)</button>
+  </div>
+  <div id="cBody"></div>
+</section>
+
+<!-- RULES -->
+<div class="ov" id="rulesOv" onclick="if(event.target===this)this.classList.remove('on')">
+  <div class="box nbox-pink rules">
+    <div class="neon-title neon-pink" style="font-size:38px;margin-bottom:8px">게임 방법</div>
+    <h3>1. 단어 카드 공개</h3>
+    <p>카드를 뒤집으면 단어가 나와요. 그 단어가 <b>들어간 노래 가사</b>를 재빨리 떠올리세요!</p>
+    <h3>2. 마이크 쟁탈전</h3>
+    <p>누구보다 빠르게 마이크를 잡으세요! (한 화면 모드: 화면 속 <b>내 이름 버튼</b>을 가장 먼저 탭 / 온라인: 내 폰의 마이크 버튼)</p>
+    <h3>3. 이 무대의 주인공은 나!</h3>
+    <p>한 소절이라도 괜찮아요. 그 단어가 들어간 노래를 불러 주세요.</p>
+    <ul>
+      <li><b>맞았다면</b> — 카드에 적힌 숫자(●)만큼 앞으로 가요.</li>
+      <li><b>틀렸다면</b> — 음소거 토큰을 받고, 마이크는 다시 가운데로! 남은 사람끼리 다시 쟁탈전을 해요.</li>
+    </ul>
+    <h3>노래 종류 정하기</h3>
+    <p>설정의 <b>부를 수 있는 노래</b>에서 "동요만" 또는 "가요만"을 고르면 그 종류의 노래만 정답이에요. <b>빠른 설정</b>의 "동요"를 누르면 동요 단어와 동요만 정답 규칙이 한 번에 켜져요.</p>
+    <h3>음소거 토큰</h3>
+    <p>음소거 토큰을 받으면 <b>다음 라운드가 끝날 때까지</b> 아무 소리도 낼 수 없어요. (마이크도 못 잡아요)</p>
+    <h3>특수 칸 (설정에서 켜기)</h3>
+    <ul>
+      <li>🎙️ <b>솔로 아티스트</b> 칸에 있으면 솔로 가수의 노래만 정답!</li>
+      <li>👥 <b>그룹 아티스트</b> 칸에 있으면 그룹 가수의 노래만 정답!</li>
+      <li>💃 <b>신나는 댄스곡</b> 칸에 있으면 안무가 있는 댄스곡만 정답!</li>
+    </ul>
+    <p>조건을 지키지 못하면 음소거 토큰을 받아요.</p>
+    <h3>승리 조건</h3>
+    <p>가장 먼저 <b>승리 칸</b>에 도착한 사람이 이겨요!</p>
+    <p class="dim" style="margin-top:10px">온라인 방에서 <b>음성 방송</b>을 켜면 마이크를 잡은 사람의 목소리가 모두의 폰과 방장 화면으로 들려요. 같은 공간에서는 하울링이 날 수 있으니 떨어져서 할 때 써 주세요.</p>
+    <p class="dim" style="margin-top:6px">※ 정답 판정은 진행자(또는 다 같이 합의)로 해요. 애매하면 다수결!</p>
+    <div class="center" style="margin-top:14px"><button class="btn b-pink" onclick="document.getElementById('rulesOv').classList.remove('on')">알겠어요!</button></div>
+  </div>
+</div>
+
+<!-- QR 크게 -->
+<div class="ov" id="qrOv" onclick="if(event.target===this)this.classList.remove('on')">
+  <div class="box nbox-mint center" style="max-width:min(92vw,760px)">
+    <div class="dim" style="font-size:22px">폰 카메라로 찍으면 바로 들어와요</div>
+    <img id="qrBig" alt="QR" style="width:min(70vh,80vw,560px);height:min(70vh,80vw,560px);background:#fff;padding:14px;border-radius:16px;margin:14px auto;display:block">
+    <div style="font-size:22px">방 코드 <span class="code neon-mint" id="qrCode" style="font-size:clamp(44px,8vw,80px);letter-spacing:8px"></span></div>
+    <div class="dim" id="qrLink" style="font-size:15px;word-break:break-all;margin-top:6px"></div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn b-mint" onclick="copyLink()">링크 복사</button>
+      <button class="btn b-ghost" onclick="document.getElementById('qrOv').classList.remove('on')">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- WIN -->
+<div class="ov" id="winOv">
+  <div class="box nbox-yellow center">
+    <div style="font-size:70px">🏆</div>
+    <div class="win-name neon-yellow" id="winName"></div>
+    <div style="font-size:26px;margin-top:6px">무대의 주인공!</div>
+    <div class="rank" id="winRank"></div>
+    <div class="row" style="justify-content:center;margin-top:16px" id="winBtns"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="voiceInd"></div>
+<audio id="rtcAudio" autoplay playsinline></audio>
+
+<script>
+/* =========================================================
+   Firebase 설정 — splendor-dcfc6 프로젝트
+   ========================================================= */
+// 방 데이터가 저장될 위치 (Firebase 규칙에 이 이름이 열려 있어야 해요)
+const ROOM_ROOT = "grabmicRooms";
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDtbHhWk7rbhSoZaXWU1CahB2fVRHszMt4",
+  authDomain: "splendor-dcfc6.firebaseapp.com",
+  databaseURL: "https://splendor-dcfc6-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "splendor-dcfc6",
+  storageBucket: "splendor-dcfc6.firebasestorage.app",
+  messagingSenderId: "969033758923",
+  appId: "1:969033758923:web:d69cb38a5f02a0204a434e"
+};
+
+/* ===================== 단어 은행 =====================
+   [단어, 칸수]  — 자주 나오는 단어일수록 1칸, 드물수록 3칸 */
+const W1 = "사랑,너,나,우리,하늘,별,밤,꿈,눈물,바람,비,마음,오늘,안녕,함께,다시,하나,세상,노래,시간,기억,행복,웃음,봄,친구,빛,처음,영원히,사랑해,좋아해,보고 싶어,미안해,고마워,달,손,어제,내일,혼자,지금,눈,이별,그대,얼굴,이름,소원,새로운,떠나,멀리";
+const W2 = "바다,꽃,여름,겨울,가을,태양,구름,무지개,새벽,아침,거리,길,집,엄마,추억,편지,비밀,거짓말,심장,날개,우주,기적,천사,소녀,소년,여행,파도,노을,하얀,빨간,파란,춤,파티,주인공,공주,약속,첫눈,눈빛,목소리,그림자,불꽃,반짝반짝,두근두근,달려,날아,기다려,미소,향기,선물,하루,별빛,햇살,첫사랑,고백,운명,청춘,그리움,낭만,이별 노래,밤하늘,바닷가,유리,멜로디,꽃잎,봄날,문,창문,전화,빗물,하늘색,노란,눈사람,크리스마스,생일";
+const W3 = "자전거,기차,버스,비행기,고양이,강아지,토끼,곰,호랑이,나비,커피,우산,사과,딸기,바나나,초콜릿,사탕,아이스크림,피아노,기타,카메라,신발,모자,거울,시계,풍선,로켓,지구,해바라기,장미,산타,할머니,아빠,월요일,일요일,수박,케이크,라면,우유,택시,지하철,안경,연필,공룡,펭귄,오리,개구리,돌고래,무지개빛,별똥별,동물원,엘리베이터,서울,부산,제주도,네온사인,라디오,영화,드라마,주말,금요일,월급";
+/* 노래방 인기곡 단어 — 노래방에서 많이 부르는 곡의 유명한 후렴·첫 소절에 나오는 말.
+   곡 제목은 일부러 뺐어요(제목이 나오면 너무 쉬우니까). 단어는 다른 노래에도 나올 수 있어요.
+   (괄호 안은 참고용 원곡이에요 — 화면에는 나오지 않아요) */
+const WPOP = [
+  "벌레:3",        // 나는 반딧불
+  "바보:1",        // 응급실
+  "시골버스:3",    // 빵빵
+  "덜컹덜컹:3",    // 빵빵
+  "빈손:3",        // 아모르 파티
+  "달려갈게:2",    // 무조건
+  "달디단:3",      // 밤양갱
+  "아스라이:3",    // 사건의 지평선
+  "노란색:2",      // 신호등
+  "3초:3",         // 신호등
+  "보고 싶다:1",   // 봄날
+  "창가:2",        // 밤편지
+  "오빠:2",        // 좋은 날
+  "한눈에:2",      // 너의 모든 순간
+  "봄바람:2",      // 벚꽃 엔딩
+  "날개:2",        // 나는 나비
+  "그대여:1",      // 걱정 말아요 그대
+  "소리 질러:2",   // 챔피언
+  "반복:3",        // 다시 만난 세계
+  "두 글자:3",     // Blueming
+  "꽃가루:3",      // 라일락
+  "솔직히:2",      // 좋니
+  "눈물이 난다:2", // 사랑은 늘 도망가
+  "꿈이 있었죠:2"  // 거위의 꿈
+].join(',');
+const WPOPE = "moment:2,shine:2,happy:2,city:2,soul:3,monday:3,like:2,middle:3,cry:2";
+/* 학교 동요 단어 — 초등 음악 교과서·유치원에서 많이 부르는 동요에 나오는 말 */
+const WKID = "토끼:1,산토끼:1,깡충깡충:1,나비:1,학교종:1,땡땡땡:2,반달:2,은하수:2,쪽배:3,계수나무:3,고향:2,복숭아꽃:3,살구꽃:3,진달래:2,엄마:1,아빠:1,섬:3,갈매기:3,자장노래:3,과수원:3,아카시아:3,하얀 꽃:2,개구리:1,개굴개굴:1,둥글게:2,짝짝:2,작은 별:1,반짝반짝:1,퐁당퐁당:2,돌:2,누나:2,냇물:2,시냇물:2,염소:2,파란 하늘:2,텔레비전:2,숲속:2,산새:3,약속:2,다람쥐:2,도토리:2,꽃밭:2,채송화:3,봉숭아:3,봄바람:2,고드름:2,눈사람:2,곰:1,아빠 곰:1,애기 곰:1,송아지:2,얼룩:2,시계:2,똑딱똑딱:2,산타 할아버지:1,루돌프:1,빨간 코:2,구슬비:3,송알송알:3,어린이날:2,오월:2,무궁화:2,태극기:2,할머니:2,고개:2,개나리:2,병아리:1,봄나들이:3,종이배:3,기찻길:2,달님:2,해님:2,별님:2,무지개:2,우산:2,빗방울:2,눈꽃:2,허수아비:3,잠자리:2,코끼리:1,원숭이:1,엉덩이:1,바나나:1,기차:1,올챙이:2,뒷다리:2,앞다리:2,생일:1,축하:1,친구:1,학교:1,선생님:2,유치원:3,꼬마:2,노래:1,춤:2";
+const WE = "love:1,baby:1,girl:1,dance:1,boy:2,party:2,heart:2,dream:2,star:2,night:2,sky:2,summer:2,fire:2,hello:2,sorry:2,forever:2,happy:2,hot:2,sweet:2,beautiful:2,tonight:2,music:2,shine:2,light:2,good:2,money:3,candy:3,magic:3,crazy:3,cool:3,rain:3,sun:3,moon:3,run:3,fly:3,bye:3,yes:3,friend:3,world:3,time:2,young:3,red:3";
+
+const SPECIALS = {
+  solo:{ic:"🎙️",nm:"솔로 아티스트",cond:"솔로 가수의 노래만 정답!"},
+  group:{ic:"👥",nm:"그룹 아티스트",cond:"그룹 가수의 노래만 정답!"},
+  dance:{ic:"💃",nm:"신나는 댄스곡",cond:"안무가 있는 댄스곡만 정답!"}
+};
+const COLORS = ["#ff3d9a","#2ef2c9","#ffd23f","#9b5cff","#ff8a3d","#4da3ff","#7dff5a","#ff5a5a","#f2a7ff","#b8f2e6"];
+
+/* ===================== 유틸 ===================== */
+const $ = s => document.querySelector(s);
+const store = {
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle = a => {for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$('#'+id).classList.add('on');window.scrollTo(0,0)}
+function toast(t){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(()=>el.style.display='none',2200)}
+function openRules(){$('#rulesOv').classList.add('on')}
+function toggleFS(){try{if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen()}catch(e){}}
+function toggleAdj(){$('#board').classList.toggle('hide-adj')}
+
+/* ===================== 효과음 ===================== */
+let AC=null;
+function tone(f,d,type="square",v=.08,delay=0){
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+delay;
+    o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}
+}
+const sfx={
+  flip(){tone(660,.08,"triangle",.1);tone(990,.12,"triangle",.1,.07)},
+  grab(){tone(300,.06,"sawtooth",.08);tone(600,.08,"sawtooth",.08,.05);tone(1200,.15,"square",.06,.1)},
+  ok(){[523,659,784,1047].forEach((f,i)=>tone(f,.18,"triangle",.12,i*.09))},
+  no(){tone(180,.35,"sawtooth",.12);tone(140,.4,"sawtooth",.1,.12)},
+  win(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.25,"triangle",.12,i*.13))},
+  tick(){tone(1000,.04,"square",.04)}
+};
+
+/* ===================== 설정 ===================== */
+let S = Object.assign({len:12,timer:10,special:true,basic:true,eng:false,easy:false,custom:"",onlyCustom:false,voice:false,pop:false,kid:false,songs:"any"}, store.get('gtm_settings',{}));
+function bindSettings(){
+  $('#sLen').value=S.len;$('#sTimer').value=S.timer;$('#sSpecial').checked=S.special;
+  $('#sBasic').checked=S.basic;$('#sEng').checked=S.eng;$('#sEasy').checked=S.easy;
+  $('#sCustom').value=S.custom;$('#sOnlyCustom').checked=S.onlyCustom;$('#sVoice').checked=!!S.voice;$('#sPop').checked=!!S.pop;$('#sKid').checked=!!S.kid;$('#sSongs').value=S.songs||'any';
+  const upd=()=>{S={len:+$('#sLen').value,timer:+$('#sTimer').value,special:$('#sSpecial').checked,basic:$('#sBasic').checked,
+    eng:$('#sEng').checked,easy:$('#sEasy').checked,custom:$('#sCustom').value,onlyCustom:$('#sOnlyCustom').checked,voice:$('#sVoice').checked,pop:$('#sPop').checked,kid:$('#sKid').checked,songs:$('#sSongs').value};
+    if(MODE==='host'&&ROOM&&db){roomRef('meta/voice').set(S.voice);if(G){G.voice=S.voice;commit()}}
+    store.set('gtm_settings',S);$('#deckCount').textContent=`사용할 단어 카드: ${wordPool().length}장`};
+  ['#sLen','#sTimer','#sSpecial','#sBasic','#sEng','#sEasy','#sOnlyCustom','#sVoice','#sPop','#sKid','#sSongs'].forEach(id=>$(id).onchange=upd);
+  $('#sCustom').oninput=upd;upd();
+}
+function applyPreset(k){
+  const set=(id,v)=>{const el=$(id);if(el.type==='checkbox')el.checked=v;else el.value=v};
+  if(k==='basic'){set('#sBasic',true);set('#sPop',false);set('#sKid',false);set('#sEng',false);set('#sSongs','any')}
+  if(k==='pop'){set('#sBasic',true);set('#sPop',true);set('#sKid',false);set('#sEng',false);set('#sSongs','pop')}
+  if(k==='kid'){set('#sBasic',false);set('#sPop',false);set('#sKid',true);set('#sEng',false);set('#sSongs','kid');set('#sSpecial',false);set('#sEasy',false)}
+  set('#sOnlyCustom',false);$('#sBasic').onchange();
+  toast({basic:'기본 단어로 설정했어요',pop:'기본 단어 + 인기곡 후렴 단어, 가요만 정답',kid:'동요 단어 + 동요만 정답'}[k]);
+}
+/* ---------- 가사 → 후렴 단어 후보 ---------- */
+const LY_STOP=new Set(("나 너 난 넌 내 네 날 널 니 너의 나의 내가 네가 니가 우리 우린 그 이 저 것 거 게 수 더 또 다 잘 왜 참 좀 늘 꼭 그냥 이제 그래 그리고 그런데 근데 하지만 그럼 이런 저런 그런 어떤 무슨 모두 같이 함께 정말 진짜 너무 많이 조금 아주 그대로 이렇게 그렇게 어떻게 언제 어디 누구 뭐 왜요 있어 없어 있는 없는 하는 해 했어 할 한 하고 해요 돼 되 되는 될 이야 거야 건 걸 데 때 중 속 안 밖 위 아래 앞 뒤 "+
+  "oh yeah ah la na uh ooh woo hey yo eh hmm mm whoa the a an i you me my your to it and in on is be of for that this we our so do don't i'm it's just can all no not are was what with like baby").split(' '));
+const JOSA=['에게서','한테서','으로는','에서는','까지는','이라도','이라면','이라고','이랑','에서','에게','한테','까지','부터','처럼','보다','마저','조차','이나','으로','라고','라면','이야','이여','이에','은','는','이','가','을','를','에','의','도','만','로','와','과','랑','야','아','여','요','나'];
+// 명사 뒤에만 붙는 확실한 조사 / 동사 어미와 헷갈리는 조사
+const JOSA_SURE=new Set(['에게서','한테서','으로는','에서는','까지는','이라도','이라면','이라고','이랑','에서','에게','한테','까지','부터','처럼','보다','마저','조차','으로','을','를','의','에','도','만','로','와','과','랑']);
+function lyStem(w){
+  if(/^[a-z0-9']+$/.test(w))return w;
+  for(const j of JOSA){if(w.length>j.length&&w.endsWith(j)){const st=w.slice(0,-j.length);if(st.length>=1)return st}}
+  return w;
+}
+function lySplit(w){   // [어간, 떼어 낸 조사]
+  if(/^[a-z0-9']+$/.test(w))return [w,''];
+  for(const j of JOSA){if(w.length>j.length&&w.endsWith(j))return [w.slice(0,-j.length),j]}
+  return [w,''];
+}
+let lyCands=[],lyPicked=new Set();
+function lyFind(){
+  const txt=$('#lyText').value;if(!txt.trim()){toast('가사를 붙여 넣어 주세요');return}
+  const norm=t=>t.toLowerCase().replace(/\(.*?\)|\[.*?\]/g,' ').replace(/[^0-9a-z가-힣'\s]/g,' ');
+  const titleSet=new Set(norm($('#lyTitle').value).split(/\s+/).filter(Boolean).flatMap(w=>[w,lyStem(w)]));
+  const lines=norm(txt).split(/\n/).map(l=>l.split(/\s+/).filter(Boolean));
+  const cnt=new Map(),bi=new Map(),surf=new Map(),noun=new Set();
+  const bump=(m,k)=>m.set(k,(m.get(k)||0)+1);
+  lines.forEach(ws=>{
+    const st=ws.map(lyStem);
+    ws.forEach(w=>{const [a,j]=lySplit(w);
+      if(!j||JOSA_SURE.has(j))noun.add(a);           // 조사 없이 쓰였거나 확실한 조사가 붙음 → 명사
+      if(!surf.has(a))surf.set(a,new Map());bump(surf.get(a),w)});
+    st.forEach(w=>{if(!LY_STOP.has(w)&&!titleSet.has(w)&&w.length<=8)bump(cnt,w)});
+    for(let i=0;i<ws.length-1;i++){const a=st[i],b=ws[i+1];
+      if(!LY_STOP.has(a)&&!LY_STOP.has(b)&&!titleSet.has(a)&&!titleSet.has(b)&&(a+b).length<=9)bump(bi,a+' '+b)}
+  });
+  const have=new Set(wordPool().map(x=>x.w.toLowerCase()));
+  // 명사로 확인 안 된 말(반짝이는, 달려가 …)은 가사에 나온 모양 그대로 보여 주기
+  const show=w=>{if(noun.has(w)||!surf.has(w))return w;return [...surf.get(w)].sort((a,b)=>b[1]-a[1])[0][0]};
+  let c=[...cnt].filter(([w,n])=>n>=2||w.length>=2).map(([w,n])=>({w:show(w),n})).filter(x=>!LY_STOP.has(x.w)&&!titleSet.has(x.w));
+  [...bi].filter(([w,n])=>n>=3).forEach(([w,n])=>c.push({w,n:n+0.5}));
+  c.sort((a,b)=>b.n-a.n||b.w.length-a.w.length);
+  lyCands=c.slice(0,40).map(x=>({...x,n:Math.floor(x.n),has:have.has(x.w)}));
+  lyPicked=new Set();
+  $('#lyInfo').textContent=lyCands.length?`후보 ${lyCands.length}개 · 많이 반복된 순 (테두리 초록 = 3번 이상, 후렴일 가능성 높음)`:'찾은 단어가 없어요';
+  lyRender();
+}
+function lyRender(){
+  $('#lyChips').innerHTML=lyCands.map((c,i)=>`<button class="lychip ${c.n>=3?'hook':''} ${lyPicked.has(i)?'on':''} ${c.has?'has':''}" onclick="lyToggle(${i})" title="${c.has?'이미 단어 카드에 있어요':''}">${esc(c.w)}<small>×${c.n}</small></button>`).join('');
+  $('#lyAddRow').style.display=lyCands.length?'flex':'none';$('#lySel').textContent=lyPicked.size;
+}
+function lyToggle(i){lyPicked.has(i)?lyPicked.delete(i):lyPicked.add(i);lyRender()}
+function lyAdd(){
+  if(!lyPicked.size){toast('추가할 단어를 눌러서 골라 주세요');return}
+  const ta=$('#sCustom');const cur=ta.value.split('\n').map(l=>l.split(/[,，]/)[0].trim()).filter(Boolean);
+  const add=[...lyPicked].map(i=>lyCands[i]).filter(c=>!cur.includes(c.w)).map(c=>`${c.w},${c.n>=4?2:3}`);
+  ta.value=(ta.value.trim()?ta.value.trim()+'\n':'')+add.join('\n');ta.oninput();
+  toast(`${add.length}개 단어를 추가했어요`);lyClear();$('#customDetails').open=true;
+}
+function lyClear(){$('#lyText').value='';$('#lyTitle').value='';lyCands=[];lyPicked=new Set();$('#lyInfo').textContent='';lyRender()}
+function wordPool(){
+  const pool=[];
+  const custom=S.custom.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.split(/[,，]/);let s=parseInt(m[1]);if(!(s>=1&&s<=3))s=2;return {w:m[0].trim(),s}}).filter(x=>x.w);
+  if(!S.onlyCustom){
+    if(S.basic){W1.split(',').forEach(w=>pool.push({w,s:1}));if(!S.easy){W2.split(',').forEach(w=>pool.push({w,s:2}));W3.split(',').forEach(w=>pool.push({w,s:3}))}}
+    const addPairs=(str)=>str.split(',').forEach(x=>{const i=x.lastIndexOf(':');const w=x.slice(0,i),st=+x.slice(i+1);if(!S.easy||st<=2)pool.push({w,s:st})});
+    if(S.pop){addPairs(WPOP);addPairs(WPOPE)}
+    if(S.kid)addPairs(WKID);
+    if(S.eng){WE.split(',').forEach(x=>{const[w,s]=x.split(':');if(!S.easy||+s===1||+s===2)pool.push({w,s:+s})})}
+  }
+  custom.forEach(c=>pool.push(c));
+  const seen=new Set();return pool.filter(p=>{if(seen.has(p.w))return false;seen.add(p.w);return true});
+}
+function moveSettings(slot){$(slot).appendChild($('#settingsPanel'));bindSettings()}
+
+/* ===================== 게임 상태 ===================== */
+let MODE=null;   // 'local' | 'host'
+let G=null, DECK=[];
+function specialAt(i,len,on){
+  if(!on||i<=0||i>=len||i%3!==0)return null;
+  return ["solo","group","dance"][((i/3)-1)%3];
+}
+function newGame(players){
+  DECK=shuffle(wordPool().slice());
+  G={players:players.map((p,i)=>({id:p.id,name:p.name,color:COLORS[i%10],pos:0,mutedThrough:-1})),
+     round:1,phase:'ready',card:null,holder:null,singAt:0,winner:null,
+     len:S.len,special:S.special,timer:S.timer,voice:!!S.voice,songs:S.songs||'any',msg:"카드를 뒤집어 게임을 시작하세요!",lastOk:null};
+}
+const songWord=g=>g&&g.songs==='kid'?'동요':g&&g.songs==='pop'?'가요':'노래';
+const P=id=>G.players.find(p=>p.id===id);
+const isMuted=p=>p&&p.mutedThrough>=G.round;
+function drawCard(){if(!DECK.length)DECK=shuffle(wordPool().slice());return DECK.pop()||{w:"사랑",s:1}}
+
+function actFlip(){
+  if(G.phase!=='ready')return;
+  G.card=drawCard();G.phase='grab';G.holder=null;G.msg="";G.lastOk=null;
+  sfx.flip();openGrab();commit(true);
+}
+function actGrab(id){
+  const p=P(id);if(G.phase!=='grab'||!p||isMuted(p))return false;
+  G.holder=id;G.phase='sing';G.singAt=now();sfx.grab();commit();return true;
+}
+// 버저를 누른 손가락이 바로 아래 나타난 정답/오답 버튼까지 눌러 버리는 것 막기
+let guardUntil=0;
+function buzz(e,id){e.preventDefault();if(actGrab(id))guardUntil=Date.now()+800}
+function actJudge(ok){
+  if(G.phase!=='sing'||Date.now()<guardUntil)return;const p=P(G.holder);if(!p)return;
+  if(ok){
+    p.pos=Math.min(G.len,p.pos+G.card.s);sfx.ok();
+    G.lastOk={name:p.name,s:G.card.s,w:G.card.w};
+    if(p.pos>=G.len){G.phase='over';G.winner=p.id;G.holder=null;lockGrab();commit();sfx.win();return}
+    G.msg=`${p.name} 정답! ${G.card.s}칸 앞으로!`;
+    G.round++;G.phase='ready';G.holder=null;lockGrab();
+  }else{
+    p.mutedThrough=G.round+1;sfx.no();
+    G.msg=`${p.name} 음소거! 다시 마이크 쟁탈전!`;
+    G.holder=null;G.phase='grab';openGrab();
+  }
+  commit();
+}
+function actPass(){
+  if(Date.now()<guardUntil)return;
+  if(G.phase!=='grab'&&G.phase!=='sing')return;
+  G.msg=`아무도 못 불렀어요. ("${G.card.w}")`;G.round++;G.phase='ready';G.holder=null;lockGrab();commit();
+}
+function actAdj(id,d){const p=P(id);if(!p)return;p.pos=Math.max(0,Math.min(G.len,p.pos+d));
+  if(p.pos>=G.len&&G.phase!=='over'){G.phase='over';G.winner=p.id;lockGrab();sfx.win()}commit()}
+function actUnmute(id){const p=P(id);if(p){p.mutedThrough=-1;commit()}}
+function actRestart(){G.players.forEach(p=>{p.pos=0;p.mutedThrough=-1});Object.assign(G,{round:1,phase:'ready',card:null,holder:null,winner:null,msg:"새 게임! 카드를 뒤집으세요.",lastOk:null});
+  DECK=shuffle(wordPool().slice());G.len=S.len;G.special=S.special;G.timer=S.timer;G.voice=!!S.voice;G.songs=S.songs||'any';$('#winOv').classList.remove('on');lockGrab();commit()}
+
+function commit(flip){renderGame(flip);if(MODE==='host'){pushState();rtcSync(G,'__host')}}
+
+/* ===================== 렌더 (한 화면/호스트) ===================== */
+function renderGame(flip){
+  $('#gRound').textContent=`${G.round}라운드`;
+  // 카드
+  const wc=$('#wordcard');
+  if(G.card&&(G.phase==='grab'||G.phase==='sing')){
+    wc.className='wordcard'+(flip?' flip':'');
+    wc.innerHTML=`<div class="steps">${'<span></span>'.repeat(G.card.s)}</div><div class="w">${esc(G.card.w)}</div><div class="stepTxt">맞히면 ${G.card.s}칸 ▶</div>`;
+  }else{
+    wc.className='wordcard back';
+    wc.innerHTML=`<div class="backlogo">GRAB<br>THE MIC</div>`;
+  }
+  // 상태
+  const st=$('#gStatus');let h="";
+  if(G.phase==='ready'){
+    h=`<div class="big neon-pink">다음 카드 준비!</div><div class="msg">${esc(G.msg||"")}</div>`;
+  }else if(G.phase==='grab'){
+    const free=G.players.filter(p=>!isMuted(p)).length;
+    h=`<div><span class="mic wobble">🎤</span></div><div class="big neon-mint">마이크를 잡아라!</div>${G.songs&&G.songs!=='any'?`<div class="cond" style="margin:2px auto">${songWord(G)}만 정답!</div>`:''}<div class="msg">${esc(G.msg||"")}${free===0?'<br>모두 음소거예요 — 카드를 넘기세요.':''}</div>`;
+  }else if(G.phase==='sing'){
+    const p=P(G.holder);const sp=specialAt(p.pos,G.len,G.special);
+    h=`<div class="big" style="color:${p.color};text-shadow:0 0 14px ${p.color}">${esc(p.name)}</div>
+       <div class="msg">"${esc(G.card.w)}"이(가) 들어간 ${songWord(G)}를 불러 주세요!</div>
+       ${sp?`<div><span class="cond">${SPECIALS[sp].ic} ${SPECIALS[sp].cond}</span></div>`:''}
+       ${G.timer?`<div class="timer" id="timerTxt">${G.timer}</div>`:''}`;
+  }else if(G.phase==='over'){
+    h=`<div class="big neon-yellow">${esc(P(G.winner).name)} 승리!</div>`;
+  }
+  st.innerHTML=h;
+  // 컨트롤
+  const c=$('#gControls');
+  if(G.phase==='ready'){
+    c.innerHTML=`<button class="btn b-pink" style="width:100%;font-size:30px;padding:22px" onclick="actFlip()">카드 뒤집기</button>`;
+  }else if(G.phase==='grab'){
+    if(MODE==='local'){
+      c.innerHTML=`<div class="dim center" style="margin-bottom:8px;font-size:18px">떠오르면 <b>내 이름 버튼</b>을 가장 먼저 탭! (키보드 1~0도 돼요)</div>
+        <button class="btn b-ghost" style="width:100%" onclick="actPass()">아무도 모르면 카드 넘기기</button>`;
+    }else{
+      c.innerHTML=`<div class="dim" style="margin-bottom:6px">각자 폰에서 먼저 누른 사람이 잡아요. 여기서 직접 고를 수도 있어요.</div>
+      <div class="grabgrid">${G.players.map(p=>`<button class="grabbtn" style="color:${p.color}" ${isMuted(p)?'disabled':''} onclick="actGrab('${p.id}')"><span>${isMuted(p)?'':''} ${esc(p.name)}</span></button>`).join('')}</div>
+      <button class="btn b-ghost" style="width:100%;margin-top:10px" onclick="actPass()">아무도 모르면 카드 넘기기</button>`;
+    }
+  }else if(G.phase==='sing'){
+    c.innerHTML=`<div class="ctrl"><button class="btn b-mint" onclick="actJudge(true)">정답!</button><button class="btn b-red" onclick="actJudge(false)">오답</button></div>
+      <button class="btn b-ghost" style="width:100%;margin-top:10px" onclick="actPass()">카드 넘기기</button>`;
+  }else c.innerHTML=`<button class="btn b-yellow" style="width:100%" onclick="showWin()">결과 보기</button>`;
+  // 버저 (한 화면 모드)
+  const bz=$('#buzzers');placeBuzzers();
+  if(MODE==='local'&&G.phase==='grab'){
+    bz.classList.add('on');
+    bz.innerHTML=G.players.map(p=>`<button class="buzz" style="color:${p.color}" ${isMuted(p)?'disabled':''} onpointerdown="buzz(event,'${p.id}')" ontouchstart="buzz(event,'${p.id}')"><span>${esc(p.name)}</span><small>${isMuted(p)?'음소거 중':'탭해서 마이크 잡기'}</small></button>`).join('');
+    fitBuzzers();
+  }else{bz.classList.remove('on');bz.innerHTML=''}
+  // 보드
+  let b="";
+  G.players.forEach(p=>{
+    let cells="";
+    for(let i=0;i<=G.len;i++){
+      const sp=specialAt(i,G.len,G.special);
+      const cls=i===0?'start':i===G.len?'goal':sp?'sp-'+sp:'';
+      const lab=i===0?'출발':i===G.len?'🏆':sp?SPECIALS[sp].ic:'';
+      const tok=p.pos===i?`<div class="tok" style="background:${p.color};color:${p.color}"></div>`:'';
+      cells+=`<div class="cell ${cls}">${tok?'':lab}${tok}</div>`;
+    }
+    b+=`<div class="lane ${G.holder===p.id?'holder':''}">
+      <div class="nm"><span class="dot" style="background:${p.color};color:${p.color}"></span>${esc(p.name)}${isMuted(p)?`<span class="mute" title="눌러서 해제" style="cursor:pointer" onclick="actUnmute('${p.id}')">🤐</span>`:''}</div>
+      <div class="cells">${cells}</div>
+      <div class="adj"><button onclick="actAdj('${p.id}',-1)">−</button><button onclick="actAdj('${p.id}',1)">+</button></div></div>`;
+  });
+  $('#board').innerHTML=b;
+  $('#legend').innerHTML=G.special?Object.values(SPECIALS).map(s=>`<span>${s.ic} ${s.nm}</span>`).join('')+`<span>🤐 음소거 (다음 라운드 끝까지)</span>`:`<span>🤐 음소거 (다음 라운드 끝까지)</span>`;
+  if(G.phase==='over'&&!renderGame._won){renderGame._won=true;setTimeout(showWin,700)}
+  if(G.phase!=='over')renderGame._won=false;
+}
+// 버튼은 최대 두 줄, 이름은 한 줄에 들어가도록 글자 크기 맞추기
+function fitBuzzers(){
+  const bz=$('#buzzers');if(!bz.classList.contains('on'))return;
+  const n=bz.children.length,narrow=bz.classList.contains('narrow');
+  const cols=narrow?2:(n<=5?n:Math.ceil(n/2));
+  bz.style.gridTemplateColumns=`repeat(${cols},1fr)`;
+  bz.classList.toggle('many',!narrow&&n>5);
+  bz.querySelectorAll('.buzz span').forEach(sp=>{
+    sp.style.fontSize='';let f=parseFloat(getComputedStyle(sp).fontSize);
+    while(sp.scrollWidth>sp.clientWidth+1&&f>14){f-=2;sp.style.fontSize=f+'px'}
+  });
+}
+window.addEventListener('resize',()=>{if(G&&MODE==='local')fitBuzzers()});
+// 좁은 화면(폰·세로 태블릿)에서는 버저를 카드 바로 아래로, 넓은 화면에서는 아래쪽 전체 폭으로
+function placeBuzzers(){
+  const bz=$('#buzzers'),narrow=window.innerWidth<=900;
+  const target=narrow?$('#game .stage'):$('#rightCol');
+  if(bz.parentElement!==target){narrow?$('#gControls').before(bz):target.appendChild(bz)}
+  bz.classList.toggle('narrow',narrow);
+}
+window.addEventListener('resize',()=>{if(G&&MODE==='local')placeBuzzers()});
+function showWin(){
+  const w=P(G.winner);if(!w)return;
+  $('#winName').textContent=w.name;$('#winName').style.color=w.color;
+  const r=[...G.players].sort((a,b)=>b.pos-a.pos);
+  $('#winRank').innerHTML=r.map((p,i)=>`${i+1}위 ${esc(p.name)} — ${p.pos}칸`).join('<br>');
+  $('#winBtns').innerHTML=`<button class="btn b-pink" onclick="actRestart()">같은 사람과 다시 하기</button><button class="btn b-ghost" onclick="$('#winOv').classList.remove('on')">보드 보기</button>`;
+  $('#winOv').classList.add('on');confetti();
+}
+function confetti(){for(let i=0;i<80;i++){const d=document.createElement('div');d.className='confetti';d.style.left=Math.random()*100+'vw';
+  d.style.background=COLORS[i%10];d.style.animationDuration=(2+Math.random()*2)+'s';d.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),5000)}}
+
+/* 타이머 */
+setInterval(()=>{
+  if(!G||G.phase!=='sing'||!G.timer)return;
+  const left=Math.ceil(G.timer-(now()-G.singAt)/1000);
+  ['#timerTxt','#cTimer'].forEach(id=>{const el=$(id);if(!el)return;
+    if(left>0){el.textContent=left;el.classList.remove('out')}else{el.textContent='시간 초과!';el.classList.add('out')}});
+},250);
+
+/* ===================== 로컬 모드 ===================== */
+function goLocalSetup(){
+  const sel=$('#pCount');sel.innerHTML='';for(let i=2;i<=10;i++)sel.innerHTML+=`<option value="${i}">${i}명</option>`;
+  const names=store.get('gtm_names',["플레이어1","플레이어2","플레이어3","플레이어4"]);
+  sel.value=Math.max(2,Math.min(10,names.length));
+  const draw=()=>{const n=+sel.value;const cur=[...document.querySelectorAll('#pInputs input')].map(i=>i.value);
+    $('#pInputs').innerHTML=Array.from({length:n},(_,i)=>`<div class="pinput"><span class="dot" style="background:${COLORS[i]};color:${COLORS[i]}"></span><input type="text" maxlength="8" value="${esc(cur[i]??names[i]??'플레이어'+(i+1))}"></div>`).join('')};
+  sel.onchange=draw;$('#pInputs').innerHTML='';draw();
+  moveSettings('#localSettingsSlot');show('localSetup');
+}
+function startLocal(){
+  if(!wordPool().length){toast('단어가 하나도 없어요! 설정을 확인해 주세요.');return}
+  const names=[...document.querySelectorAll('#pInputs input')].map((i,k)=>i.value.trim()||`${k+1}번`);
+  store.set('gtm_names',names);MODE='local';
+  newGame(names.map((n,i)=>({id:'p'+i,name:n,color:COLORS[i]})));
+  $('#gCodeTag').textContent='';$('#gJoinBtns').style.display='none';show('game');renderGame();
+}
+function quitGame(){
+  if(!confirm('게임을 끝내고 처음 화면으로 갈까요?'))return;
+  if(MODE==='host')leaveHost(true);MODE=null;G=null;show('home');
+}
+
+/* ===================== Firebase ===================== */
+let db=null,offset=0;
+function now(){return Date.now()+offset}
+function fb(){
+  if(db)return db;
+  try{
+    if(!window.firebase)throw 0;
+    const cfg={...FIREBASE_CONFIG};if(!cfg.apiKey)delete cfg.apiKey;
+    firebase.initializeApp(cfg);db=firebase.database();
+    db.ref('.info/serverTimeOffset').on('value',s=>offset=s.val()||0);
+    return db;
+  }catch(e){toast('온라인 연결에 실패했어요. 인터넷을 확인해 주세요.');return null}
+}
+
+/* ---------- 호스트 ---------- */
+let ROOM=null,lobby=[],hostRefs=[];
+function roomRef(p){return db.ref(`${ROOM_ROOT}/${ROOM}${p?'/'+p:''}`)}
+async function goHost(){
+  if(goHost.busy)return;if(!fb())return;goHost.busy=true;setTimeout(()=>goHost.busy=false,3000);
+  MODE='host';lobby=[];G=null;
+  // 4자리 코드 만들기
+  for(let t=0;t<10;t++){const c=String(Math.floor(1000+Math.random()*9000));const s=await db.ref(`${ROOM_ROOT}/${c}/meta`).get();
+    if(!s.exists()||(Date.now()-(s.val().created||0))>6*3600e3){ROOM=c;break}}
+  if(!ROOM){toast('방을 만들지 못했어요. 다시 시도해 주세요.');return}
+  try{roomRef().onDisconnect().remove()}catch(e){}
+  await roomRef().set({meta:{app:'grabmic',created:firebase.database.ServerValue.TIMESTAMP,status:'lobby',voice:!!S.voice},holder:'__lock'});
+  $('#hostCode').textContent=ROOM;$('#hostLink').textContent=joinURL();
+  $('#hostQR').src=qrSrc(340);
+  $('#hostQR').onerror=()=>$('#hostQR').style.display='none';
+  const jr=roomRef('joins');
+  const onJ=s=>{const v=s.val();if(!v)return;addJoin(s.key,v.name)};
+  jr.on('child_added',onJ);jr.on('child_changed',onJ);
+  jr.on('child_removed',s=>{lobby=lobby.filter(p=>p.id!==s.key);renderLobby()});
+  const hr=roomRef('holder');hr.on('value',s=>onHolder(s.val()));
+  hostRefs=[jr,hr];
+  renderLobby();moveSettings('#hostSettingsSlot');show('hostLobby');
+}
+function joinURL(){return location.origin+location.pathname+'?room='+ROOM}
+function qrSrc(size){return 'https://api.qrserver.com/v1/create-qr-code/?size='+size+'x'+size+'&margin=0&data='+encodeURIComponent(joinURL())}
+function openQR(){if(!ROOM)return;$('#qrBig').src=qrSrc(600);$('#qrCode').textContent=ROOM;$('#qrLink').textContent=joinURL();$('#qrOv').classList.add('on')}
+function copyLink(){
+  if(!ROOM)return;copyText(joinURL(),'참가 링크를 복사했어요');
+}
+function addJoin(id,name){
+  if(!/^[a-z0-9_]{1,20}$/i.test(id))return;
+  name=String(name||'').slice(0,12)||'참가자';
+  let p=lobby.find(x=>x.id===id);
+  if(p)p.name=name;else{p={id,name,color:COLORS[lobby.length%10]};lobby.push(p)}
+  if(G){const gp=P(id);if(gp)gp.name=name;else G.players.push({id,name,color:COLORS[G.players.length%10],pos:0,mutedThrough:-1});commit()}
+  renderLobby();
+}
+function renderLobby(){
+  $('#joinCount').textContent=`(${lobby.length}명)`;
+  $('#joinedList').innerHTML=lobby.length?lobby.map(p=>`<span class="chip"><span class="dot" style="background:${p.color};color:${p.color};width:14px;height:14px"></span>${esc(p.name)}<button class="x" onclick="kick('${p.id}')">✕</button></span>`).join(''):'<span class="dim">참가자를 기다리는 중… 폰으로 QR을 찍거나 방 코드를 입력하세요</span>';
+  $('#hostStartBtn').disabled=lobby.length<2;
+}
+function kick(id){roomRef('joins/'+id).remove()}
+function startHost(){
+  if(!wordPool().length){toast('단어가 하나도 없어요! 설정을 확인해 주세요.');return}
+  newGame(lobby);roomRef('meta/status').set('playing');
+  {const vi=$('#voiceInd');vi.classList.add('inflow','hostin');$('#rightCol').prepend(vi)}
+  $('#gCodeTag').textContent='방 '+ROOM;$('#gJoinBtns').style.display='inline-flex';$('#gJoinBtns').style.gap='8px';show('game');lockGrab();commit();
+}
+function pushState(){if(!ROOM||!db)return;const s=JSON.parse(JSON.stringify(G));roomRef('state').set(s)}
+function openGrab(){if(MODE==='host'&&db)roomRef('holder').set(null)}
+function lockGrab(){if(MODE==='host'&&db)roomRef('holder').set(G&&G.holder?G.holder:'__lock')}
+function onHolder(v){
+  if(!G||MODE!=='host')return;
+  if(v&&v!=='__lock'&&G.phase==='grab'){
+    const p=P(v);
+    if(!p||isMuted(p)){roomRef('holder').set(null);return}
+    actGrab(v);
+  }else if(G.phase==='sing'&&v!==G.holder){roomRef('holder').set(G.holder)}
+}
+// 호스트가 직접 고른 경우 holder도 맞춰 주기
+const _actGrab=actGrab;
+actGrab=function(id){const ok=_actGrab(id);if(ok&&MODE==='host')roomRef('holder').set(id);return ok};
+function leaveHost(silent){
+  {const vi=$('#voiceInd');vi.classList.remove('inflow','hostin');document.body.appendChild(vi)}
+  rtcTeardown();hostRefs.forEach(r=>r.off());hostRefs=[];
+  if(ROOM&&db){try{roomRef().onDisconnect().cancel()}catch(e){}roomRef().remove()}ROOM=null;MODE=null;if(!silent)show('home');
+}
+
+/* ---------- 참가자(클라이언트) ---------- */
+let ME=null,CROOM=null,cRefs=[],cState=null,cJoins={},cMeta={};
+function goJoin(){
+  const q=new URLSearchParams(location.search).get('room');
+  if(q)$('#jCode').value=q;
+  $('#jName').value=store.get('gtm_myname','');show('join');
+}
+async function joinRoom(){
+  if(joinRoom.busy||CROOM)return;joinRoom.busy=true;try{await _joinRoom()}finally{joinRoom.busy=false}
+}
+async function _joinRoom(){
+  const code=$('#jCode').value.trim(),name=$('#jName').value.trim();
+  $('#jErr').textContent='';
+  if(!/^\d{4}$/.test(code)){$('#jErr').textContent='방 코드 4자리를 입력해 주세요.';return}
+  if(!name){$('#jErr').textContent='이름을 입력해 주세요.';return}
+  if(!fb())return;
+  const m=await db.ref(`${ROOM_ROOT}/${code}/meta`).get();
+  if(!m.exists()||m.val().app!=='grabmic'){$('#jErr').textContent='그런 방이 없어요. 코드를 확인해 주세요.';return}
+  store.set('gtm_myname',name);
+  let ids={};try{ids=JSON.parse(sessionStorage.getItem('gtm_ids')||'{}')}catch(e){}
+  ME=ids[code]||('s'+Math.random().toString(36).slice(2,9));ids[code]=ME;try{sessionStorage.setItem('gtm_ids',JSON.stringify(ids))}catch(e){}
+  CROOM=code;
+  await db.ref(`${ROOM_ROOT}/${code}/joins/${ME}`).set({name});
+  const sr=db.ref(`${ROOM_ROOT}/${code}/state`),jr=db.ref(`${ROOM_ROOT}/${code}/joins`),mr=db.ref(`${ROOM_ROOT}/${code}/meta`);
+  sr.on('value',s=>{cState=s.val();renderClient()});
+  jr.on('value',s=>{cJoins=s.val()||{};if(CROOM&&!cJoins[ME]){leaveClient('방에서 나가게 되었어요.');return}renderClient()});
+  mr.on('value',s=>{if(CROOM&&!s.exists()){leaveClient('방장이 방을 닫았어요.');return}cMeta=s.val()||{};renderClient()});
+  cRefs=[sr,jr,mr];
+  const vi=$('#voiceInd');vi.classList.add('inflow');$('#cVoiceBar').before(vi);
+  $('#cMe').textContent=`${name} · 방 ${code}`;show('client');renderClient();
+}
+function leaveClient(msg){const vi=$('#voiceInd');vi.classList.remove('inflow');document.body.appendChild(vi);rtcTeardown();releaseMic();cRefs.forEach(r=>r.off());cRefs=[];CROOM=null;cState=null;show('home');if(msg)toast(msg)}
+let lastClientPhase=null,lastHolder=null;
+function renderClient(){
+  _renderClient();
+  const on=!!((cState&&cState.voice)||cMeta.voice);
+  const vb=$('#cVoiceBar');
+  vb.style.display=on?'block':'none';
+  if(on){
+    const inGame=!!(cState&&cState.players);
+    const mode=micErr?'err':voicePrepared?(micGranted?(IS_MOBILE?(micStream?'ready':'phone'):'ready'):'listen'):'need';
+    const want=mode+'|'+inGame+'|'+(micErr?micErr.msg:'');
+    if(vb.dataset.st!==want){vb.dataset.st=want;
+      const lsn=`<button class="btn b-ghost lsnBtn" onclick="toggleListen()">${listenOff?'이 기기 소리 켜기':'이 기기 소리 끄기'}</button><span style="font-size:13px">같은 방이면 큰 화면 한 곳만 소리 켜기</span>`;
+      const wrap=(title,body)=>`<details class="vset" ${inGame?'':'open'}><summary>${title}</summary>${body}</details>`;
+      vb.innerHTML=mode==='err'?`<div class="box" style="border-color:var(--red);padding:12px;text-align:left;font-size:16px;line-height:1.5">${esc(micErr.msg)}
+          <div class="row" style="margin-top:8px">${micErr.open?'<button class="btn b-yellow" style="padding:8px 14px;font-size:16px" onclick="openExternal()">다른 브라우저로 열기</button>':''}
+          <button class="btn b-mint" style="padding:8px 14px;font-size:16px" onclick="prepareVoice()">다시 시도</button>
+          <button class="btn b-ghost" style="padding:8px 14px;font-size:16px" onclick="micErr=null;voicePrepared=true;renderClient()">듣기만 할게요</button></div></div>`
+        :mode==='need'?`<button class="btn b-mint" style="width:100%;font-size:18px" onclick="prepareVoice()">음성 방송 준비하기 (마이크 허용 + 소리 켜기)</button>`
+        :mode==='ready'?wrap('음성 설정 · 마이크 켜짐',`
+          <div class="vrow">내 마이크 <span class="meter" style="width:110px"><i></i></span><span class="meterHint" style="font-size:13px;color:var(--yellow)"></span></div>
+          <div class="vrow">${micVolUI()}</div>
+          ${IS_MOBILE?'':`<div class="vrow">마이크 선택 <select class="micSel" onchange="changeMic(this.value)" style="max-width:220px;padding:4px;font-size:14px"></select></div>`}
+          <div class="vrow" style="font-size:13px">말할 때 막대가 움직여야 해요. 노래할 때 절반~노란색이 딱 좋아요</div>
+          <div class="vrow">${lsn}</div>`)
+        :mode==='phone'?wrap('음성 설정 · 노래할 때만 마이크가 켜져요',`
+          <div class="vrow"><button class="btn b-ghost" onclick="micTest()">마이크 테스트</button>${micVolUI()}</div>
+          <div class="vrow">${lsn}</div>`)
+        :wrap('음성 설정 · 듣기만 해요',`<div class="vrow"><button class="btn b-ghost" onclick="voicePrepared=false;prepareVoice()">마이크 다시 허용</button></div><div class="vrow">${lsn}</div>`);
+      if(mode==='ready'&&!IS_MOBILE)fillMicSelect()}}
+  if(CROOM)rtcSync(cState,ME);
+}
+function _renderClient(){
+  const B=$('#cBody');const s=cState;
+  if(!s||!s.players){
+    const names=Object.values(cJoins).map(j=>esc(j.name));
+    B.innerHTML=`<div class="neon-title neon-pink" style="font-size:44px;margin:30px 0 10px">GRAB THE MIC</div>
+      <div class="cl-state">방장이 게임을 시작하기를 기다리는 중… </div>
+      <div class="joined" style="justify-content:center;margin-top:20px">${names.map(n=>`<span class="chip">${n}</span>`).join('')}</div>
+      <button class="btn b-ghost" style="margin-top:30px" onclick="openRules()">규칙 보기</button>`;
+    $('#cPos').textContent='';return;
+  }
+  G=s; // 타이머·판정용
+  const me=s.players.find(p=>p.id===ME);
+  if(!me){B.innerHTML='<div class="cl-state" style="margin-top:40px">곧 참여할 수 있어요…</div>';return}
+  const muted=me.mutedThrough>=s.round;
+  const sp=specialAt(me.pos,s.len,s.special);
+  $('#cPos').textContent=`${me.pos}/${s.len}칸`;
+  let h=`<div class="dim" style="margin-top:6px">${s.round}라운드</div>`;
+  if(s.phase==='ready'){
+    h+=`<div class="cl-word neon-pink" style="font-size:40px;margin-top:30px">다음 카드</div><div class="cl-state">방장이 카드를 뒤집기를 기다려요…</div><div class="dim" style="margin-top:8px;font-size:18px">${esc(s.msg||'')}</div>`;
+  }else if(s.phase==='grab'){
+    h+=`<div class="cl-word neon-mint">${esc(s.card.w)}</div><div class="dim">맞히면 ${'●'.repeat(s.card.s)} ${s.card.s}칸</div>
+      ${s.songs&&s.songs!=='any'?`<div><span class="cond">${songWord(s)}만 정답!</span></div>`:''}
+      ${sp?`<div><span class="cond">${SPECIALS[sp].ic} ${SPECIALS[sp].cond}</span></div>`:''}
+      <button class="bigmic" id="micBtn" ${muted?'disabled':''} onclick="clientGrab()">${muted?'🤐':'🎤'}</button>
+      <div class="cl-state">${muted?'음소거 중이에요. 다음 라운드가 끝날 때까지 쉿!':'떠오르면 마이크를 눌러요!'}</div>
+      ${s.msg?`<div class="dim" style="margin-top:6px">${esc(s.msg)}</div>`:''}`;
+  }else if(s.phase==='sing'){
+    const hp=s.players.find(p=>p.id===s.holder)||{name:'?'};
+    const mine=s.holder===ME;
+    h+=`<div class="cl-word neon-mint">${esc(s.card.w)}</div>
+      <button class="bigmic ${mine?'mine':''}" disabled>${mine?'🎤':'🎶'}</button>
+      <div class="cl-state" style="font-size:28px">${mine?'내가 잡았어요! 노래하세요!':`${esc(hp.name)} 이(가) 노래하는 중…`}</div>
+      ${mine&&sp?`<div><span class="cond">${SPECIALS[sp].ic} ${SPECIALS[sp].cond}</span></div>`:''}
+      ${mine&&s.timer?`<div class="timer" id="cTimer">${s.timer}</div>`:''}`;
+    if(mine&&lastHolder!==ME){try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}
+  }else if(s.phase==='over'){
+    const w=s.players.find(p=>p.id===s.winner)||{name:'?'};
+    h+=`<div style="font-size:80px;margin-top:20px">🏆</div><div class="cl-word neon-yellow">${esc(w.name)}</div><div class="cl-state">${s.winner===ME?'축하해요! 무대의 주인공!':'승리!'}</div>`;
+  }
+  B.innerHTML=h;lastClientPhase=s.phase;lastHolder=s.holder;
+}
+function clientGrab(){
+  if(!CROOM||!cState||cState.phase!=='grab')return;
+  const me=cState.players.find(p=>p.id===ME);if(!me||me.mutedThrough>=cState.round)return;
+  if(cState.voice&&micGranted&&IS_MOBILE&&!micStream)getMic().catch(()=>{});   // 탭하는 순간 마이크 켜기
+  db.ref(`${ROOM_ROOT}/${CROOM}/holder`).transaction(cur=>cur===null?ME:undefined,(err,committed)=>{
+    if(committed){sfx.grab();try{navigator.vibrate&&navigator.vibrate(150)}catch(e){}}
+    else{toast('앗, 한 발 늦었어요!');const off=()=>{if(!rtc.broadcasting&&!(cState&&cState.holder===ME))idleMic()};
+      (micPending||Promise.resolve()).then(()=>setTimeout(off,300),()=>{})}
+  },false);
+}
+
+/* ===================== 음성 방송 (WebRTC) =====================
+   마이크를 잡은 사람 → 나머지 모두(방장 화면 포함)로 한 방향 방송.
+   연결 신호는 Firebase rooms/코드/rtc 아래로 주고받습니다.
+   학교망·일부 LTE처럼 막힌 망에서 연결이 안 되면 TURN_SERVERS에 TURN 서버 정보를 넣으세요.
+   예) {urls:"turn:서버주소:3478", username:"아이디", credential:"비밀번호"} */
+const TURN_SERVERS = [];
+// Metered(무료 20GB/월) 계정을 만들었다면 아래 두 칸만 채우면 TURN 정보를 자동으로 받아와요.
+//   METERED_APP: 대시보드의 앱 이름 (예: "m00n"  →  m00n.metered.live)
+//   METERED_API_KEY: 대시보드 TURN Credentials 메뉴의 API Key
+const METERED_APP = "";
+const METERED_API_KEY = "";
+let ICE=[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]},...TURN_SERVERS];
+(async()=>{if(!METERED_APP||!METERED_API_KEY)return;
+  try{const r=await fetch(`https://${METERED_APP}.metered.live/api/v1/turn/credentials?apiKey=${METERED_API_KEY}`);const list=await r.json();
+    if(Array.isArray(list)&&list.length)ICE=[...ICE,...list]}catch(e){}})();
+const hasTURN=()=>ICE.some(x=>[].concat(x.urls).some(u=>/^turns?:/.test(u)));
+let rtc={sid:null,pcs:{},refs:[]},micStream=null,voicePrepared=false,micGranted=false;
+function setVoiceInd(html){const el=$('#voiceInd');el.innerHTML=html||'';el.classList.toggle('on',!!html)}
+let micDevice=store.get('gtm_micdev','');
+let micPending=null;   // 동시에 여러 번 불러도 마이크 요청은 한 번만
+function getMic(){
+  if(micStream&&micStream.getTracks().some(t=>t.readyState==='live'))return Promise.resolve(micStream);
+  if(!micPending)micPending=_getMic().finally(()=>{micPending=null});
+  return micPending;
+}
+async function _getMic(){
+  const base={echoCancellation:true,noiseSuppression:false,autoGainControl:!IS_MOBILE};
+  try{micStream=await navigator.mediaDevices.getUserMedia({audio:micDevice?{...base,deviceId:{exact:micDevice}}:base})}
+  catch(e){if(!micDevice)throw e;micDevice='';store.set('gtm_micdev','');micStream=await navigator.mediaDevices.getUserMedia({audio:base})}
+  startMeter();
+  // 트랙을 끄면(enabled=false) 크롬에선 마이크 막대도 0이 돼요. 소리는 노래할 때 연결이 열려야만 나가므로 켜 둬요.
+  voicePrepared=true;micGranted=true;micErr=null;
+  if(IS_MOBILE&&rtc.sid&&!rtc.broadcasting){const st=micStream;setTimeout(()=>{if(micStream===st&&!rtc.broadcasting)idleMic()},0)}
+  return micStream;
+}
+// 내 마이크 소리 크기 표시 (방송과 상관없이 늘 측정)
+let meterRAF=0,micLevel=0;
+// 막대는 데시벨(dB) 눈금: 노트북 마이크처럼 작은 소리도 잘 보이게
+let meterAn=null,meterTimer=0,meterPeak=0,meterSrc=null,meterClone=null;
+// 막대용 복사본도 꼭 꺼야 해요. 안 끄면 마이크가 계속 켜져 있어서 폰 소리가 수화기로 남아요.
+function stopMeter(){
+  clearInterval(meterTimer);meterAn=null;
+  try{if(meterSrc)meterSrc.disconnect()}catch(e){}meterSrc=null;
+  if(meterClone){meterClone.getTracks().forEach(t=>t.stop());meterClone=null}
+  micLevel=meterPeak=0;document.querySelectorAll('.meter i').forEach(el=>{el.style.width='0%';el.style.background=''});
+}
+function startMeter(){
+  stopMeter();
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume();
+    meterClone=micStream.clone();const src=meterSrc=AC.createMediaStreamSource(meterClone);meterAn=AC.createAnalyser();meterAn.fftSize=1024;src.connect(meterAn);
+    const buf=new Float32Array(meterAn.fftSize);
+    meterTimer=setInterval(()=>{
+      if(!meterAn)return;meterAn.getFloatTimeDomainData(buf);
+      let sum=0,pk=0;for(const v of buf){sum+=v*v;pk=Math.max(pk,Math.abs(v))}
+      const g=getMicVol(),rms=Math.sqrt(sum/buf.length)*g,db=20*Math.log10(rms+1e-9),pdb=20*Math.log10(pk*g+1e-9);
+      micLevel=Math.max(0,Math.min(1,(db+60)/54));                 // -60dB → 0, -6dB → 가득
+      meterPeak=Math.max(micLevel,meterPeak*0.9);
+      const susp=AC.state!=='running';
+      document.querySelectorAll('.meter i').forEach(el=>{el.style.width=(meterPeak*100)+'%';el.style.background=pdb>-1?'var(--red)':pdb>-6?'var(--yellow)':''});
+      document.querySelectorAll('.meterHint').forEach(el=>el.textContent=susp?'화면을 한 번 눌러 주세요':'');
+    },60);
+  }catch(e){}
+}
+// 소리 엔진은 탭할 때마다 깨우기 (브라우저가 잠가 둘 수 있어서)
+['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{try{if(AC&&AC.state!=='running')AC.resume()}catch(e){}},{passive:true}));
+/* 폰은 마이크가 켜져 있으면 소리가 작은 수화기(통화 스피커)로 나와요.
+   그래서 폰은 '내가 노래할 때만' 마이크를 켜고, 끝나면 바로 끄고 재생을 다시 시작해 스피커로 되돌려요. */
+function idleMic(){
+  if(!IS_MOBILE||!micStream||rtc.broadcasting)return;
+  micStream.getTracks().forEach(t=>t.stop());micStream=null;stopMeter();
+  if(CROOM)setTimeout(renderClient,0);
+  const a=$('#rtcAudio');if(a&&a.srcObject){try{a.pause();const p=a.play();if(p)p.catch(()=>{})}catch(e){}}
+}
+let testTimer=0;
+async function micTest(){   // 폰: 몇 초만 마이크를 켜서 막대 확인
+  if(rtc.sid&&!rtc.broadcasting){toast('지금 노래 중이에요. 노래가 끝나면 테스트해 주세요');return}
+  try{await getMic();toast('말해 보세요! 6초 뒤에 마이크가 다시 꺼져요');clearTimeout(testTimer);testTimer=setTimeout(idleMic,6000);renderClient()}catch(e){prepareVoice()}
+}
+async function micOptions(){
+  try{const list=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput');
+    const cur=micStream&&micStream.getAudioTracks()[0]&&micStream.getAudioTracks()[0].getSettings().deviceId;
+    return list.map((d,i)=>`<option value="${esc(d.deviceId)}" ${d.deviceId===cur?'selected':''}>${esc(d.label||('마이크 '+(i+1)))}</option>`).join('')}catch(e){return ''}
+}
+async function changeMic(id){
+  micDevice=id;store.set('gtm_micdev',id);
+  const wasOn=!!rtc.broadcasting;
+  if(micStream)micStream.getTracks().forEach(t=>t.stop());micStream=null;stopMeter();
+  try{const st=await getMic();
+    if(wasOn){st.getTracks().forEach(t=>t.enabled=true);   // 방송 중이면 새 마이크로 바꿔 끼우기
+      const tr=st.getAudioTracks()[0];Object.values(rtc.pcs).forEach(pc=>pc.getSenders().forEach(sd=>{if(sd.track&&sd.track.kind==='audio')sd.replaceTrack(tr)}))}
+    toast('마이크를 바꿨어요. 말해서 막대가 움직이는지 보세요')}catch(e){toast('그 마이크를 켜지 못했어요')}
+}
+async function fillMicSelect(){const html=await micOptions();document.querySelectorAll('.micSel').forEach(el=>{el.innerHTML=html})}
+function releaseMic(){stopMeter();if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null}voicePrepared=false}
+function unlockAudio(){
+  const a=$('#rtcAudio');try{a.muted=listenOff;const p=a.play();if(p)p.catch(()=>{})}catch(e){}
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
+  if(a.srcObject&&rtc.sid)setVoiceInd('노래 듣는 중');
+}
+// 마이크를 쓸 수 없는 환경 알아내기
+const UA=navigator.userAgent;
+const IN_APP=/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|Whale\/.*inapp/i.test(UA);
+const IS_ANDROID=/Android/i.test(UA),IS_IOS=/iPhone|iPad|iPod/i.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
+const IS_MOBILE=IS_ANDROID||IS_IOS;
+let micErr=null;   // 마지막 마이크 오류 안내
+function micBlockReason(){
+  if(!window.isSecureContext)return {msg:'https 주소에서만 마이크를 쓸 수 있어요. 깃허브 페이지스(https://…) 주소로 열어 주세요.'};
+  if(window.top!==window.self)return {msg:'미리보기 창 안에서는 마이크를 쓸 수 없어요. 새 창(브라우저)으로 열어 주세요.',open:true};
+  if(IN_APP||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)
+    return {msg:(IN_APP?'카카오톡·네이버 같은 앱 안 브라우저는':'이 브라우저는')+' 마이크를 막아 둬요. '+(IS_IOS?'사파리로':'크롬으로')+' 열어 주세요.',open:true};
+  return null;
+}
+function openExternal(){
+  const url=location.href;
+  if(/KAKAOTALK/i.test(UA)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(url);return}
+  if(IS_ANDROID){location.href='intent://'+url.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';return}
+  if(window.top!==window.self){window.open(url,'_blank');return}
+  copyText(url,'주소를 복사했어요. 사파리/크롬 주소창에 붙여 넣어 주세요');
+}
+function copyText(t,okMsg){
+  const fb=()=>{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+    let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();toast(ok?okMsg:'복사가 안 돼요. 주소를 길게 눌러 복사해 주세요')};
+  try{navigator.clipboard.writeText(t).then(()=>toast(okMsg),fb)}catch(e){fb()}
+}
+async function prepareVoice(){
+  unlockAudio();micErr=null;
+  const block=micBlockReason();
+  if(block){micErr=block;voicePrepared=false;renderClient();return}
+  try{await getMic();voicePrepared=true;toast(IS_MOBILE?'준비 완료! 말해서 막대를 확인해 보세요 (노래할 때만 마이크가 켜져요)':'준비 완료! 마이크를 잡으면 내 목소리가 방송돼요');
+    if(IS_MOBILE){clearTimeout(testTimer);testTimer=setTimeout(idleMic,6000)}}
+  catch(e){
+    const n=e&&e.name;
+    micErr={msg:n==='NotAllowedError'||n==='SecurityError'
+        ?'마이크가 차단되어 있어요. 주소창 왼쪽 자물쇠(또는 ⓘ) → 권한 → 마이크를 "허용"으로 바꾼 뒤 다시 눌러 주세요.'+(IS_IOS?' (아이폰: 설정 → 사파리 → 마이크 → 허용)':'')
+      :n==='NotFoundError'?'이 기기에서 마이크를 찾지 못했어요.'
+      :n==='NotSupportedError'?'이 브라우저에서는 마이크를 켤 수 없어요. '+(IS_IOS?'사파리로':'크롬으로')+' 열어 주세요.'
+      :n==='NotReadableError'?'다른 앱(통화·녹음·카메라)이 마이크를 쓰고 있어요. 그 앱을 끄고 다시 눌러 주세요.'
+      :'마이크를 켜지 못했어요 ('+(n||'알 수 없는 오류')+').',open:n==='NotSupportedError'};
+    voicePrepared=false;
+  }
+  renderClient();
+}
+function rtcBase(){return db.ref(`${ROOM_ROOT}/${MODE==='host'?ROOM:CROOM}/rtc/${rtc.sid}`)}
+let sendStream=null,sendGain=null,micVol=null;
+const getMicVol=()=>{if(micVol==null){const v=+store.get('gtm_micvol2',0);micVol=v||(IS_MOBILE?1:2)}return micVol};
+function setMicVol(v){micVol=+v;store.set('gtm_micvol2',micVol);
+  try{if(rtc.sid&&rtc.broadcasting)rtcBase().child('gain').set(micVol)}catch(e){}
+  document.querySelectorAll('.micVolTxt').forEach(el=>el.textContent=Math.round(micVol*100)+'%');
+  document.querySelectorAll('.micVolIn').forEach(el=>{if(+el.value!==micVol)el.value=micVol})}
+const micVolUI=()=>`<span style="margin-left:8px;font-size:14px">마이크</span><input class="micVolIn" type="range" min="0.5" max="5" step="0.1" value="${getMicVol()}" oninput="setMicVol(this.value)" style="width:90px;vertical-align:middle;accent-color:var(--pink)"><span class="micVolTxt" style="font-size:14px">${Math.round(getMicVol()*100)}%</span>`;
+/* 듣는 쪽: 오디오 태그로 늘 재생(가장 안정적) + 100%를 넘는 부분만 Web Audio로 더함 */
+let playSrc=null,playGain=null,listenVol=+store.get('gtm_vol',1.5)||1.5,senderGain=1,listenOff=!!store.get('gtm_listenoff',false);
+const totalVol=()=>listenOff?0:listenVol*senderGain;
+function toggleListen(){listenOff=!listenOff;store.set('gtm_listenoff',listenOff);applyVol();document.querySelectorAll('.lsnBtn').forEach(b=>b.textContent=listenOff?'이 기기 소리 켜기':'이 기기 소리 끄기')}
+function applyVol(){
+  const a=$('#rtcAudio'),t=totalVol();a.muted=listenOff;a.volume=Math.min(1,Math.max(0,t));
+  const extra=Math.min(4,Math.max(0,t-1));
+  try{
+    if(extra>0&&a.srcObject&&!playSrc){
+      AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+      if(AC.state==='running'){playSrc=AC.createMediaStreamSource(a.srcObject);playGain=AC.createGain();playSrc.connect(playGain);playGain.connect(AC.destination)}
+    }
+    if(playGain)playGain.gain.value=extra;
+  }catch(e){playSrc=playGain=null}
+}
+function playRemote(stream){
+  const a=$('#rtcAudio');a.srcObject=stream;a.muted=listenOff;
+  const p=a.play();applyVol();
+  return p&&p.then?p:Promise.resolve();
+}
+function setVol(v){listenVol=+v;store.set('gtm_vol',listenVol);applyVol();
+  document.querySelectorAll('.volTxt').forEach(el=>el.textContent=Math.round(listenVol*100)+'%')}
+const volUI=()=>`<button class="lsnBtn" onclick="toggleListen()" style="margin-left:8px">${listenOff?'이 기기 소리 켜기':'이 기기 소리 끄기'}</button>`+`<span style="margin-left:8px;font-size:14px">소리</span><input type="range" min="0.5" max="4" step="0.25" value="${listenVol}" oninput="setVol(this.value)" style="width:90px;vertical-align:middle;accent-color:var(--mint)"><span class="volTxt" style="font-size:14px">${Math.round(listenVol*100)}%</span>`;
+function rtcTeardown(keepMic){
+  try{if(playSrc)playSrc.disconnect();if(playGain)playGain.disconnect()}catch(e){}playSrc=playGain=null;
+  rtc.refs.forEach(r=>{try{r.off()}catch(e){}});rtc.refs=[];
+  Object.values(rtc.pcs).forEach(pc=>{try{pc.close()}catch(e){}});rtc.pcs={};
+  const a=$('#rtcAudio');if(a)a.srcObject=null;
+  rtc.sid=null;rtc.broadcasting=false;setVoiceInd('');
+  if(!keepMic)idleMic();
+}
+function rtcSync(st,myId){
+  if(!db||!window.RTCPeerConnection)return;
+  const want=st&&st.voice&&st.phase==='sing'&&st.holder?`${st.round}_${st.holder}_${st.singAt}`:null;
+  if(want===rtc.sid)return;
+  const had=rtc.sid;rtcTeardown(!!(want&&st.holder===myId));   // 내가 노래할 차례면 막 켠 마이크는 그대로
+  if(MODE==='host'&&had&&ROOM)roomRef('rtc').remove();   // 지난 방송 신호 정리
+  if(!want)return;
+  rtc.sid=want;
+  if(st.holder===myId)rtcBroadcast(st,myId);else rtcListen(st,myId);
+}
+async function rtcBroadcast(st,myId){
+  const sid=rtc.sid;let stream;rtc.broadcasting=true;
+  const block=micBlockReason();
+  if(block){micErr=block;setVoiceInd('마이크를 쓸 수 없어서 방송이 안 돼요');renderClient();return}
+  try{stream=await getMic()}catch(e){setVoiceInd('마이크가 꺼져 있어서 방송이 안 돼요');if(!micErr)prepareVoice();return}
+  if(rtc.sid!==sid)return;
+  stream.getTracks().forEach(t=>t.enabled=true);
+  if(CROOM)setTimeout(renderClient,0);   // 음성 설정 표시를 '마이크 켜짐'으로
+  const out=stream;                       // 마이크 원본 그대로 보냄 (가장 안정적)
+  const base=rtcBase();
+  base.child('gain').set(getMicVol());     // 마이크 크기는 듣는 쪽에서 반영
+  const ids=st.players.map(p=>p.id).filter(id=>id!==myId).concat('__host');
+  const upd=()=>{if(rtc.sid!==sid)return;const pcs=Object.values(rtc.pcs);
+    const ok=pcs.filter(p=>p.connectionState==='connected').length,bad=pcs.filter(p=>p.connectionState==='failed').length;
+    setVoiceInd(`방송 중 · ${ok}/${ids.length} 연결 <span class="meter"><i></i></span><span class="meterHint" style="font-size:13px;color:var(--yellow)"></span>${micVolUI()}${bad&&!ok?' · 연결 실패':''}`)};
+  upd();
+  setTimeout(()=>{if(rtc.sid===sid&&micLevel<0.02)toast('마이크 소리가 거의 안 들어와요. 마이크 권한이나 다른 앱 사용을 확인해 주세요')},4000);
+  for(const lid of ids){
+    if(rtc.sid!==sid)return;
+    const pc=new RTCPeerConnection({iceServers:ICE});rtc.pcs[lid]=pc;
+    pc.onconnectionstatechange=upd;
+    out.getTracks().forEach(t=>pc.addTrack(t,out));
+    pc.onicecandidate=e=>{if(e.candidate)base.child('ch/'+lid).push(e.candidate.toJSON())};
+    let ready=false;const q=[];
+    const ar=base.child('answers/'+lid);
+    ar.on('value',async s=>{const v=s.val();if(!v||ready||rtc.sid!==sid)return;
+      try{await pc.setRemoteDescription(v);ready=true;q.splice(0).forEach(c=>pc.addIceCandidate(c).catch(()=>{}))}catch(e){}});
+    const cr=base.child('cl/'+lid);
+    cr.on('child_added',s=>{const c=s.val();if(ready)pc.addIceCandidate(c).catch(()=>{});else q.push(c)});
+    rtc.refs.push(ar,cr);
+    const offer=await pc.createOffer();await pc.setLocalDescription(offer);
+    if(rtc.sid!==sid)return;
+    base.child('offers/'+lid).set({type:offer.type,sdp:offer.sdp});
+  }
+}
+function failMsg(){return hasTURN()?'음성 연결이 안 돼요. 와이파이/데이터를 바꿔 보세요':'음성 연결이 안 돼요 · 이 네트워크는 TURN 서버가 필요해요'}
+function rtcListen(st,myId){
+  idleMic();
+  const sid=rtc.sid,base=rtcBase();let pc=null;const q=[];
+  const hn=esc((st.players.find(p=>p.id===st.holder)||{}).name||'');
+  setVoiceInd(`${hn} 목소리 연결 중…`);
+  setTimeout(()=>{if(rtc.sid!==sid)return;
+    if(!pc)setVoiceInd('노래하는 사람 쪽 방송이 시작되지 않았어요 (마이크 권한 확인)');
+    else if(pc.connectionState!=='connected')setVoiceInd(failMsg())},10000);
+  senderGain=1;const gr=base.child('gain');gr.on('value',s=>{senderGain=Math.max(0.3,Math.min(5,+s.val()||1));applyVol()});rtc.refs.push(gr);
+  const or=base.child('offers/'+myId);
+  or.on('value',async s=>{const v=s.val();if(!v||pc||rtc.sid!==sid)return;
+    pc=new RTCPeerConnection({iceServers:ICE});rtc.pcs.h=pc;
+    pc.ontrack=e=>{const st2=e.streams[0]||new MediaStream([e.track]);
+      const ok=()=>{if(rtc.sid===sid)setVoiceInd(`${hn} 노래 듣는 중 ${volUI()}`)};
+      playRemote(st2).then(ok).catch(()=>{if(rtc.sid===sid)setVoiceInd(`소리가 꺼져 있어요<button onclick="unlockAudio();playRemote($('#rtcAudio').srcObject).then(()=>setVoiceInd('노래 듣는 중 '+volUI()))">탭해서 듣기</button>`)})};
+    pc.onicecandidate=e=>{if(e.candidate)base.child('cl/'+myId).push(e.candidate.toJSON())};
+    pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed'&&rtc.sid===sid)setVoiceInd(failMsg())};
+    try{await pc.setRemoteDescription(v);const ans=await pc.createAnswer();await pc.setLocalDescription(ans);
+      if(rtc.sid!==sid)return;
+      base.child('answers/'+myId).set({type:ans.type,sdp:ans.sdp});
+      q.splice(0).forEach(c=>pc.addIceCandidate(c).catch(()=>{}))}catch(e){}
+  });
+  const cr=base.child('ch/'+myId);
+  cr.on('child_added',s=>{const c=s.val();if(pc&&pc.remoteDescription)pc.addIceCandidate(c).catch(()=>{});else q.push(c)});
+  rtc.refs.push(or,cr);
+}
+// 첫 터치 때 소리 재생 잠금 풀기(아이폰 대비)
+document.addEventListener('pointerdown',()=>{if(!unlockAudio._done){unlockAudio._done=true;unlockAudio()}},{once:true});
+
+/* ===================== 시작 ===================== */
+bindSettings();
+if(new URLSearchParams(location.search).get('room'))goJoin();
+window.addEventListener('keydown',e=>{
+  if(!G||MODE===null||!$('#game').classList.contains('on'))return;
+  if(e.code==='Space'&&G.phase==='ready'){e.preventDefault();actFlip()}
+  else if(G.phase==='sing'&&(e.key==='o'||e.key==='O'))actJudge(true);
+  else if(G.phase==='sing'&&(e.key==='x'||e.key==='X'))actJudge(false);
+  else if(G.phase==='grab'&&/^[0-9]$/.test(e.key)){const i=e.key==='0'?9:+e.key-1;const p=G.players[i];if(p)actGrab(p.id)}
+});
+</script>
+</body>
+</html>
