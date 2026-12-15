@@ -162,6 +162,54 @@ textarea{width:100%;min-height:110px;resize:vertical}
 @media(max-width:900px){#game.many .board{grid-template-columns:1fr}}
 .rank.cols{columns:2;column-gap:30px;text-align:left;display:inline-block}
 @media(min-width:700px){.rank.cols.c3{columns:3}}
+/* 방장도 같이 하기 */
+.hostplay{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 10px;font-size:19px}
+.hostplay input[type=text]{width:140px;padding:6px 10px}
+.hostplay input[type=checkbox]{width:20px;height:20px;vertical-align:-3px}
+.mygrab{width:100%;font-size:30px;padding:20px;margin-bottom:10px}
+/* 이모지 반응 */
+.reacts{display:flex;justify-content:center;gap:6px;margin-top:12px}
+.reacts button{flex:1;min-width:0;max-width:56px;aspect-ratio:1;font-size:26px;border-radius:14px;border:2px solid var(--line);background:#0f0c16;padding:0}
+.reacts button:active{transform:scale(.88);border-color:var(--mint)}
+.fe{position:fixed;bottom:-60px;z-index:55;pointer-events:none;animation:feUp 2.8s ease-out forwards;will-change:transform,opacity}
+@keyframes feUp{0%{transform:translate(0,0) scale(.6);opacity:0}12%{opacity:1;transform:translate(0,-12vh) scale(1.1)}100%{transform:translate(var(--dx),-85vh) scale(1);opacity:0}}
+/* 관전 */
+.lane.spect{opacity:.5}
+.pmenu{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center}
+.pm-box{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px;min-width:280px}
+.pm-name{font-size:28px;text-align:center;margin-bottom:4px}
+/* 정답 투표 */
+.vbox{display:inline-flex;align-items:center;gap:14px;margin-top:8px;padding:8px 16px;border:2px solid var(--line);border-radius:14px;font-size:20px}
+.vbox .vo{color:var(--mint)}.vbox .vx{color:var(--red)}
+.vbtns{display:flex;gap:10px;margin-top:14px}
+.vbtns button{flex:1;padding:18px 8px;font-size:24px;border-radius:16px;border:3px solid var(--line);background:#0f0c16;color:var(--text)}
+.vbtns .yes.sel{border-color:var(--mint);background:rgba(54,240,200,.18)}
+.vbtns .no.sel{border-color:var(--red);background:rgba(255,77,109,.18)}
+/* 채팅 */
+.chat{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px;text-align:left}
+#cChat{margin-top:18px}
+.chatHead{display:flex;align-items:center;gap:8px;font-size:17px;color:var(--dim);margin-bottom:4px}
+.chatHead span:first-child{flex:1}
+.chatHead .btn{padding:4px 10px;font-size:14px}
+#hWarn summary{cursor:pointer;color:var(--yellow);font-size:15px}
+#hWarn details{position:relative}
+#hWarn .wl{position:absolute;right:0;top:24px;z-index:5;background:var(--panel);border:2px solid var(--yellow);border-radius:10px;padding:8px 10px;white-space:nowrap;font-size:15px;color:var(--text)}
+.chatLog{display:flex;flex-direction:column;gap:3px;font-size:17px;line-height:1.35;overflow:hidden;word-break:break-all}
+.chatLog:empty::before{content:'아직 채팅이 없어요';color:var(--dim);font-size:15px}
+.chatLog .cn{margin-right:6px}
+.chatLog .hid{color:var(--dim);font-size:.9em}
+.chatLog .hostm{color:var(--yellow)}
+.hchat .chatLog{font-size:clamp(17px,1.4vw,22px)}
+#game.many .hchat .chatLog{font-size:16px}
+.qbtns{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin-top:8px;padding-bottom:4px;scrollbar-width:thin}
+.qbtns button{flex:none}
+.hchat .chatLog{justify-content:flex-end}
+.qbtns button{background:#0f0c16;color:var(--text);border:2px solid var(--line);border-radius:999px;padding:7px 12px;font-size:16px}
+.qbtns button:active{border-color:var(--mint)}
+.chatIn{display:flex;gap:6px;margin-top:8px}
+.chatIn input{flex:1;min-width:0;padding:8px}
+.chatIn .btn{padding:8px 14px;font-size:16px}
+#game.view .hbtn{display:none!important}
 /* 큰 화면용(관전) */
 #game.view #gControls,#game.view .adj,#game.view #gJoinBtns,#game.view .topbar .btn:not(.keep){display:none!important}
 #game.view .vbadge{display:inline-block}
@@ -284,6 +332,17 @@ textarea{width:100%;min-height:110px;resize:vertical}
       <label class="opt" style="padding-left:30px">들리는 곳
         <select id="sVoiceTo"><option value="all">모두의 기기 (멀리서 각자 할 때)</option><option value="host">큰 화면만 (같은 교실에서 할 때)</option></select>
       </label>
+      <label class="opt">정답 판정 <span class="dim" style="font-size:15px">(온라인 방)</span>
+        <select id="sVote"><option value="auto">참가자 투표로 정하기</option><option value="help">투표는 참고만 (방장이 정하기)</option><option value="off">방장이 정하기 (투표 없음)</option></select>
+      </label>
+      <label class="opt"><input type="checkbox" id="sReact"> 노래 중 이모지 반응 <span class="dim" style="font-size:15px">(온라인 방 — 노래하는 동안 폰으로 응원을 날려요)</span></label>
+      <label class="opt">채팅 <span class="dim" style="font-size:15px">(온라인 방)</span>
+        <select id="sChat"><option value="off">끄기</option><option value="quick">정해진 말만 (버튼)</option><option value="free">정해진 말 + 자유 입력</option></select>
+      </label>
+      <div id="sBanWrap" style="padding:2px 0 6px 30px">
+        <div class="dim" style="font-size:15px;line-height:1.4;margin-bottom:4px">금지어 (쉼표로 구분) — 욕설·패드립·비하 용어는 적지 않아도 막혀요. 여기 적은 말은 채팅과 이름에 못 써요.</div>
+        <input type="text" id="sBan" placeholder="예: 바보, 멍청이" style="width:100%">
+      </div>
     </div>
   </div>
   <details style="margin-top:8px" id="lyDetails">
@@ -359,7 +418,11 @@ textarea{width:100%;min-height:110px;resize:vertical}
           <img class="qr" id="hostQR" alt="QR" style="cursor:zoom-in" onclick="openQR()" title="눌러서 크게 보기">
         </div>
         <h2 style="margin-top:14px">들어온 사람 <span id="joinCount" class="dim"></span></h2>
+        <div class="hostplay"><label><input type="checkbox" id="hostPlay" onchange="toggleHostPlay()"> 방장도 같이 하기</label>
+          <input type="text" id="hostPName" maxlength="12" placeholder="내 이름" value="방장" oninput="toggleHostPlay(true)">
+          <span class="dim" style="font-size:15px">이 화면에서 마이크를 잡고 노래해요. 내 차례는 참가자 투표로 정해져요.</span></div>
         <div class="joined" id="joinedList"><span class="dim">참가자를 기다리는 중… 폰으로 QR을 찍거나 방 코드를 입력하세요</span></div>
+        <div id="lobbyChatSlot" style="margin-top:12px"></div>
       </div>
       <div id="hostSettingsSlot"></div>
     </div>
@@ -408,6 +471,11 @@ textarea{width:100%;min-height:110px;resize:vertical}
       <div id="wordcard" class="wordcard back"></div>
       <div class="box status" id="gStatus"></div>
       <div id="gControls"></div>
+      <div id="hChat" class="chat hchat" style="display:none">
+        <div class="chatHead"><span>채팅</span><span id="hWarn"></span><button class="btn b-ghost hbtn" onclick="clearChat()">지우기</button></div>
+        <div class="chatLog" id="hLog"></div>
+        <div class="chatIn hbtn"><input type="text" id="hIn" maxlength="60" placeholder="방장 알림 보내기" onkeydown="if(event.key==='Enter')hostChat()"><button class="btn b-mint" onclick="hostChat()">보내기</button></div>
+      </div>
     </div>
     <div id="rightCol">
       <div class="box board hide-adj" id="board"></div>
@@ -427,6 +495,12 @@ textarea{width:100%;min-height:110px;resize:vertical}
     <button class="btn b-mint" style="width:100%;font-size:18px" onclick="prepareVoice()">음성 방송 준비하기 (마이크 허용 + 소리 켜기)</button>
   </div>
   <div id="cBody"></div>
+  <div class="center" style="margin-top:14px"><button class="btn b-ghost" id="cSpect" style="display:none;font-size:16px;padding:8px 16px" onclick="toggleSpect()"></button></div>
+  <div id="cChat" class="chat" style="display:none">
+    <div class="chatLog" id="cLog"></div>
+    <div class="qbtns" id="cQuick"></div>
+    <div class="chatIn" id="cFree"><input type="text" id="cIn" maxlength="40" placeholder="고운 말로 써 주세요 (40자)" onkeydown="if(event.key==='Enter')freeChat()"><button class="btn b-mint" onclick="freeChat()">보내기</button></div>
+  </div>
 </section>
 
 <!-- RULES -->
@@ -592,19 +666,20 @@ const sfx={
 };
 
 /* ===================== 설정 ===================== */
-let S = Object.assign({len:12,timer:10,special:true,basic:true,eng:false,easy:false,voiceTo:"all",lateJoin:"now",custom:"",onlyCustom:false,voice:false,pop:false,kid:false,songs:"any"}, store.get('gtm_settings',{}));
+let S = Object.assign({len:12,timer:10,special:true,basic:true,eng:false,easy:false,voiceTo:"all",lateJoin:"now",custom:"",onlyCustom:false,voice:false,pop:false,kid:false,songs:"any",chat:"quick",ban:"",vote:"auto",react:true}, store.get('gtm_settings',{}));
 if(!S.diff)S.diff=S.easy?'easy':'normal';   // 예전 '쉬운 단어만' 설정 이어받기
 function bindSettings(){
   $('#sLen').value=S.len;$('#sTimer').value=S.timer;$('#sSpecial').checked=S.special;
   if(!S.diff)S.diff=S.easy?'easy':'normal';   // 예전 '쉬운 단어만' 설정 이어받기
   $('#sBasic').checked=S.basic;$('#sEng').checked=S.eng;$('#sDiff').value=S.diff;
-  $('#sCustom').value=S.custom;$('#sOnlyCustom').checked=S.onlyCustom;$('#sVoice').checked=!!S.voice;$('#sVoiceTo').value=S.voiceTo||'all';$('#sLate').value=S.lateJoin||'now';$('#sPop').checked=!!S.pop;$('#sKid').checked=!!S.kid;$('#sSongs').value=S.songs||'any';
+  $('#sCustom').value=S.custom;$('#sOnlyCustom').checked=S.onlyCustom;$('#sVoice').checked=!!S.voice;$('#sVoiceTo').value=S.voiceTo||'all';$('#sLate').value=S.lateJoin||'now';$('#sPop').checked=!!S.pop;$('#sKid').checked=!!S.kid;$('#sSongs').value=S.songs||'any';$('#sChat').value=S.chat||'quick';$('#sVote').value=S.vote||'auto';$('#sReact').checked=S.react!==false;$('#sBan').value=S.ban||'';$('#sBanWrap').style.display=S.chat==='off'?'none':'block';
   const upd=()=>{S={len:+$('#sLen').value,timer:+$('#sTimer').value,special:$('#sSpecial').checked,basic:$('#sBasic').checked,
-    eng:$('#sEng').checked,diff:$('#sDiff').value,easy:$('#sDiff').value==='easy',custom:$('#sCustom').value,onlyCustom:$('#sOnlyCustom').checked,voice:$('#sVoice').checked,voiceTo:$('#sVoiceTo').value,lateJoin:$('#sLate').value,pop:$('#sPop').checked,kid:$('#sKid').checked,songs:$('#sSongs').value};
-    if(MODE==='host'&&ROOM&&db){roomRef('meta/voice').set(S.voice);if(G){G.voice=S.voice;G.voiceTo=S.voiceTo;commit()}}
+    eng:$('#sEng').checked,diff:$('#sDiff').value,easy:$('#sDiff').value==='easy',custom:$('#sCustom').value,onlyCustom:$('#sOnlyCustom').checked,voice:$('#sVoice').checked,voiceTo:$('#sVoiceTo').value,lateJoin:$('#sLate').value,pop:$('#sPop').checked,kid:$('#sKid').checked,songs:$('#sSongs').value,chat:$('#sChat').value,vote:$('#sVote').value,react:$('#sReact').checked,ban:$('#sBan').value.slice(0,500)};
+    $('#sBanWrap').style.display=S.chat==='off'?'none':'block';
+    if(MODE==='host'&&ROOM&&db){roomRef('meta/voice').set(S.voice);pushChatMeta();renderChat();if(G){G.voice=S.voice;G.voiceTo=S.voiceTo;G.voteMode=S.vote||'auto';G.react=S.react!==false;tallyVote();commit()}}
     store.set('gtm_settings',S);$('#deckCount').textContent=`사용할 단어 카드: ${wordPool().length}장`};
-  ['#sLen','#sTimer','#sSpecial','#sBasic','#sEng','#sDiff','#sOnlyCustom','#sVoice','#sVoiceTo','#sLate','#sPop','#sKid','#sSongs'].forEach(id=>$(id).onchange=upd);
-  $('#sCustom').oninput=upd;upd();
+  ['#sLen','#sTimer','#sSpecial','#sBasic','#sEng','#sDiff','#sOnlyCustom','#sVoice','#sVoiceTo','#sLate','#sPop','#sKid','#sSongs','#sChat','#sVote','#sReact'].forEach(id=>$(id).onchange=upd);
+  $('#sCustom').oninput=upd;$('#sBan').oninput=()=>{clearTimeout(upd._b);upd._b=setTimeout(upd,500)};upd();
 }
 function applyPreset(k){
   const set=(id,v)=>{const el=$(id);if(el.type==='checkbox')el.checked=v;else el.value=v};
@@ -700,13 +775,14 @@ function specialAt(i,len,on){
 }
 function newGame(players){
   DECK=shuffle(wordPool().slice());
-  G={players:players.map((p,i)=>({id:p.id,name:p.name,color:COLORS[i%MAXP],pos:0,mutedThrough:-1})),
+  G={players:players.map((p,i)=>({id:p.id,name:p.name,color:COLORS[i%MAXP],pos:0,mutedThrough:-1,spect:!!p.spect})),
      round:1,phase:'ready',card:null,holder:null,singAt:0,winner:null,
-     len:S.len,special:S.special,timer:S.timer,voice:!!S.voice,voiceTo:S.voiceTo||'all',songs:S.songs||'any',msg:"카드를 뒤집어 게임을 시작하세요!",lastOk:null};
+     len:S.len,special:S.special,timer:S.timer,voice:!!S.voice,voiceTo:S.voiceTo||'all',songs:S.songs||'any',msg:"카드를 뒤집어 게임을 시작하세요!",lastOk:null,
+     voteMode:MODE==='host'?(S.vote||'auto'):'off',vote:null,react:S.react!==false};
 }
 const songWord=g=>g&&g.songs==='kid'?'동요':g&&g.songs==='pop'?'가요':'노래';
 const P=id=>G.players.find(p=>p.id===id);
-const isMuted=p=>p&&(p.waiting||p.mutedThrough>=G.round);
+const isMuted=p=>p&&(p.waiting||p.spect||p.mutedThrough>=G.round);
 function drawCard(){if(!DECK.length)DECK=shuffle(wordPool().slice());return DECK.pop()||{w:"사랑",s:1}}
 
 function actFlip(){
@@ -716,38 +792,41 @@ function actFlip(){
 }
 function actGrab(id){
   const p=P(id);if(G.phase!=='grab'||!p||isMuted(p))return false;
-  G.holder=id;G.phase='sing';G.singAt=now();sfx.grab();commit();return true;
+  G.holder=id;G.phase='sing';G.singAt=now();G.vote=(voteOn()||(MODE==='host'&&id===HOSTP))?{sid:`${G.round}_${id}_${G.singAt}`,open:false,ok:0,no:0,need:0}:null;sfx.grab();commit();return true;
 }
 // 버저를 누른 손가락이 바로 아래 나타난 정답/오답 버튼까지 눌러 버리는 것 막기
 let guardUntil=0;
 function buzz(e,id){e.preventDefault();if(actGrab(id))guardUntil=Date.now()+800}
-function actJudge(ok){
-  if(G.phase!=='sing'||Date.now()<guardUntil)return;const p=P(G.holder);if(!p)return;
+function actJudge(ok,force){
+  if(G.phase!=='sing'||Date.now()<guardUntil)return;
+  if(!force&&MODE==='host'&&G.holder===HOSTP&&G.vote&&G.vote.need>0&&!actJudge._auto)return;   // 방장 차례엔 스스로 판정 못 함
+  const p=P(G.holder);if(!p)return;
+  const vt=G.vote&&(G.vote.ok+G.vote.no)>0?` (투표 맞아요 ${G.vote.ok} : 아니에요 ${G.vote.no})`:'';endVote();
   if(ok){
     p.pos=Math.min(G.len,p.pos+G.card.s);sfx.ok();
     G.lastOk={name:p.name,s:G.card.s,w:G.card.w};
     if(p.pos>=G.len){G.phase='over';G.winner=p.id;G.holder=null;lockGrab();commit();sfx.win();return}
-    G.msg=`${p.name} 정답! ${G.card.s}칸 앞으로!`;
+    G.msg=`${p.name} 정답! ${G.card.s}칸 앞으로!${vt}`;
     G.round++;G.phase='ready';G.holder=null;lockGrab();
   }else{
     p.mutedThrough=G.round+1;sfx.no();
-    G.msg=`${p.name} 음소거! 다시 마이크 쟁탈전!`;
+    G.msg=`${p.name} 음소거! 다시 마이크 쟁탈전!${vt}`;
     G.holder=null;G.phase='grab';openGrab();
   }
   commit();
 }
 function actPass(){
   if(Date.now()<guardUntil)return;
-  if(G.phase!=='grab'&&G.phase!=='sing')return;
+  if(G.phase!=='grab'&&G.phase!=='sing')return;endVote();
   G.msg=`아무도 못 불렀어요. ("${G.card.w}")`;G.round++;G.phase='ready';G.holder=null;lockGrab();commit();
 }
 function actAdj(id,d){const p=P(id);if(!p)return;p.pos=Math.max(0,Math.min(G.len,p.pos+d));
   if(p.pos>=G.len&&G.phase!=='over'){G.phase='over';G.winner=p.id;lockGrab();sfx.win()}commit()}
 function actUnmute(id){const p=P(id);if(p){p.mutedThrough=-1;commit()}}
-function actRestart(){G.players.forEach(p=>{p.pos=0;p.mutedThrough=-1;p.waiting=false});Object.assign(G,{round:1,phase:'ready',card:null,holder:null,winner:null,msg:"새 게임! 카드를 뒤집으세요.",lastOk:null});
+function actRestart(){G.players.forEach(p=>{p.pos=0;p.mutedThrough=-1;p.waiting=false});endVote();Object.assign(G,{round:1,phase:'ready',card:null,holder:null,winner:null,msg:"새 게임! 카드를 뒤집으세요.",lastOk:null});
   DECK=shuffle(wordPool().slice());G.len=S.len;G.special=S.special;G.timer=S.timer;G.voice=!!S.voice;G.voiceTo=S.voiceTo||'all';G.songs=S.songs||'any';$('#winOv').classList.remove('on');lockGrab();commit()}
 
-function commit(flip){renderGame(flip);if(MODE==='host'){pushState();rtcSync(G,'__host')}}
+function commit(flip){renderGame(flip);if(MODE==='host'){pushState();rtcSync(G,G.holder===HOSTP&&G.phase==='sing'?HOSTP:'__host')}}
 
 /* ===================== 렌더 (한 화면/호스트) ===================== */
 function renderGame(flip){
@@ -777,7 +856,8 @@ function renderGame(flip){
     h=`<div class="big" style="color:${p.color};text-shadow:0 0 14px ${p.color}">${esc(p.name)}</div>
        <div class="msg">"${esc(G.card.w)}"이(가) 들어간 ${songWord(G)}를 불러 주세요!</div>
        ${sp?`<div><span class="cond">${SPECIALS[sp].ic} ${SPECIALS[sp].cond}</span></div>`:''}
-       ${G.timer?`<div class="timer" id="timerTxt">${G.timer}</div>`:''}`;
+       ${G.timer?`<div class="timer" id="timerTxt">${G.timer}</div>`:''}
+       ${G.vote?voteBox(G.vote):''}`;
   }else if(G.phase==='over'){
     h=`<div class="big neon-yellow">${esc(P(G.winner).name)} 승리!</div>`;
   }
@@ -791,13 +871,25 @@ function renderGame(flip){
       c.innerHTML=`<div class="dim center" style="margin-bottom:8px;font-size:18px">떠오르면 <b>내 이름 버튼</b>을 가장 먼저 탭! (키보드 1~0도 돼요)</div>
         <button class="btn b-ghost" style="width:100%" onclick="actPass()">아무도 모르면 카드 넘기기</button>`;
     }else{
-      c.innerHTML=`<div class="dim" style="margin-bottom:6px">각자 폰에서 먼저 누른 사람이 잡아요. 여기서 직접 고를 수도 있어요.</div>
+      const hm=hostPlays()&&P(HOSTP);
+      c.innerHTML=`${hm?`<button class="btn b-mint mygrab" onclick="hostGrab()" ${isMuted(hm)?'disabled':''}>${hm.spect?'나는 관전 중':isMuted(hm)?'나는 음소거 중':'내가 마이크 잡기 (Enter)'}</button>`:''}<div class="dim" style="margin-bottom:6px">각자 폰에서 먼저 누른 사람이 잡아요. 여기서 직접 고를 수도 있어요.</div>
       <div class="grabgrid">${G.players.map(p=>`<button class="grabbtn" style="color:${p.color}" ${isMuted(p)?'disabled':''} onclick="actGrab('${p.id}')"><span>${isMuted(p)?'':''} ${esc(p.name)}</span></button>`).join('')}</div>
       <button class="btn b-ghost" style="width:100%;margin-top:10px" onclick="actPass()">아무도 모르면 카드 넘기기</button>`;
     }
   }else if(G.phase==='sing'){
-    c.innerHTML=`<div class="ctrl"><button class="btn b-mint" onclick="actJudge(true)">정답!</button><button class="btn b-red" onclick="actJudge(false)">오답</button></div>
+    const mine=G.holder===HOSTP,v=G.vote;
+    if(mine&&v&&v.need>0){
+      c.innerHTML=`${!v.open?`<button class="btn b-yellow" style="width:100%;margin-bottom:10px;font-size:24px;padding:16px" onclick="openVote()">다 불렀어요! 투표 시작</button>`
+        :`<button class="btn b-yellow" style="width:100%;margin-bottom:10px" onclick="closeVote()" ${v.ok+v.no?'':'disabled'}>투표 마감 (지금 표로 정하기)</button>`}
+        <div class="dim center" style="font-size:16px">방장 차례라 정답은 참가자 투표로 정해져요.</div>
+        <button class="btn b-ghost" style="width:100%;margin-top:10px" onclick="actPass()">포기하고 카드 넘기기</button>`;
+    }else{
+    const vb=v?(!v.open?`<button class="btn b-yellow" style="width:100%;margin-bottom:10px" onclick="openVote()">투표 열기</button>`
+        :G.voteMode==='auto'?`<button class="btn b-yellow" style="width:100%;margin-bottom:10px" onclick="closeVote()" ${v.ok+v.no?'':'disabled'}>투표 마감 (지금 표로 정하기)</button>`:''):'';
+    c.innerHTML=`${vb}<div class="ctrl"><button class="btn b-mint" onclick="actJudge(true)">정답!</button><button class="btn b-red" onclick="actJudge(false)">오답</button></div>
+      ${v?`<div class="dim center" style="font-size:15px;margin-top:6px">${G.voteMode==='auto'?'투표로 정해져요. 방장이 바로 정답/오답을 눌러도 돼요.':'투표를 보고 방장이 정해요.'}</div>`:''}
       <button class="btn b-ghost" style="width:100%;margin-top:10px" onclick="actPass()">카드 넘기기</button>`;
+    }
   }else c.innerHTML=`<button class="btn b-yellow" style="width:100%" onclick="showWin()">결과 보기</button>`;
   // 버저 (한 화면 모드)
   const bz=$('#buzzers');placeBuzzers();
@@ -817,15 +909,15 @@ function renderGame(flip){
       const tok=p.pos===i?`<div class="tok" style="background:${p.color};color:${p.color}"></div>`:'';
       cells+=`<div class="cell ${cls}">${tok?'':lab}${tok}</div>`;
     }
-    b+=`<div class="lane ${G.holder===p.id?'holder':''}">
-      <div class="nm" ${MODE==='host'?`style="cursor:pointer" onclick="askRemove('${p.id}')" title="눌러서 게임에서 빼기"`:''}><span class="dot" style="background:${p.color};color:${p.color}"></span><span style="${MODE==='host'&&ONLINE[p.id]===false?'opacity:.4;text-decoration:line-through':''}">${esc(p.name)}</span>${p.waiting?'<small class="dim" style="font-size:.7em"> 다음 판</small>':''}${MODE==='host'&&ONLINE[p.id]===false?'<small class="dim" style="font-size:.65em"> 끊김</small>':''}${isMuted(p)&&!p.waiting?`<span class="mute" title="눌러서 해제" style="cursor:pointer" onclick="actUnmute('${p.id}')">🤐</span>`:''}</div>
+    b+=`<div class="lane ${G.holder===p.id?'holder':''} ${p.spect?'spect':''}">
+      <div class="nm" ${MODE==='host'?`style="cursor:pointer" onclick="pMenu('${p.id}')" title="눌러서 관전 전환 / 게임에서 빼기"`:''}><span class="dot" style="background:${p.color};color:${p.color}"></span><span style="${MODE==='host'&&ONLINE[p.id]===false?'opacity:.4;text-decoration:line-through':''}">${esc(p.name)}</span>${p.spect?'<small class="dim" style="font-size:.7em"> 관전</small>':p.waiting?'<small class="dim" style="font-size:.7em"> 다음 판</small>':''}${MODE==='host'&&ONLINE[p.id]===false?'<small class="dim" style="font-size:.65em"> 끊김</small>':''}${isMuted(p)&&!p.waiting&&!p.spect?`<span class="mute" title="눌러서 해제" style="cursor:pointer" onclick="actUnmute('${p.id}')">🤐</span>`:''}</div>
       <div class="cells">${cells}</div>
       <div class="adj"><button onclick="actAdj('${p.id}',-1)">−</button><button onclick="actAdj('${p.id}',1)">+</button></div></div>`;
   });
   $('#board').innerHTML=b;
   $('#board').style.gridTemplateRows=n>12&&window.innerWidth>900?`repeat(${Math.ceil(n/2)},auto)`:'';
   $('#board').style.gridAutoFlow=n>12&&window.innerWidth>900?'column':'';
-  const top=[...G.players].filter(p=>!p.waiting).sort((a,b)=>b.pos-a.pos).slice(0,5);
+  const top=[...G.players].filter(p=>!p.waiting&&!p.spect).sort((a,b)=>b.pos-a.pos).slice(0,5);
   const rankHTML=MODE!=='local'&&G.players.length>=2?`<span style="color:var(--yellow)">순위 ${top.map((p,i)=>`${i+1}.${esc(p.name)}(${p.pos})`).join(' · ')}</span>`:'';
   $('#legend').innerHTML=rankHTML+(G.special?Object.values(SPECIALS).map(s=>`<span>${s.ic} ${s.nm}</span>`).join('')+`<span>🤐 음소거 (다음 라운드 끝까지)</span>`:`<span>🤐 음소거 (다음 라운드 끝까지)</span>`);
   sizeBoard();requestAnimationFrame(sizeBoard);
@@ -842,7 +934,7 @@ function sizeBoard(){
   const avail=window.innerHeight-bd.getBoundingClientRect().top-below-16-24;   // 24 = 말판 안쪽 여백
   const per=(avail-rows*2)/rows;   // 2 = 줄 사이 점선                                     // 한 줄(이름+칸)에 쓸 수 있는 높이
   const colW=(bd.clientWidth-(n>12?40:20))/(n>12?2:1);     // 한 줄의 가로 폭
-  const nameLen=Math.min(10,Math.max(2,...G.players.map(p=>[...p.name].reduce((a,c)=>a+(/[0-9a-z ]/i.test(c)?.62:1),0)+(p.waiting?2:0)+(MODE==='host'&&ONLINE[p.id]===false?1.6:0)+(isMuted(p)&&!p.waiting?1.3:0))));   // '다음 판'·'끊김' 글자 자리까지
+  const nameLen=Math.min(10,Math.max(2,...G.players.map(p=>[...p.name].reduce((a,c)=>a+(/[0-9a-z ]/i.test(c)?.62:1),0)+(p.waiting||p.spect?2:0)+(MODE==='host'&&ONLINE[p.id]===false?1.6:0)+(isMuted(p)&&!p.waiting&&!p.spect?1.3:0))));   // '다음 판'·'끊김' 글자 자리까지
   const nmWof=f=>Math.min(colW*.34,f*(nameLen+1.5)+4);           // 가장 긴 이름이 다 보이게
   let nmF=Math.max(13,Math.min(per*.38,30)),nmW=nmWof(nmF);
   const cellW=(colW-nmW-(G.len+1)*3-70)/(G.len+1);          // 칸 하나의 가로 폭
@@ -855,7 +947,7 @@ function sizeBoard(){
   if(MODE==='local'&&G.phase==='grab'&&document.documentElement.scrollHeight>window.innerHeight+2&&!$('#game').classList.contains('hideboard')){
     $('#game').classList.add('hideboard');sizeBoard();}
 }
-window.addEventListener('resize',()=>requestAnimationFrame(sizeBoard));
+window.addEventListener('resize',()=>requestAnimationFrame(()=>{sizeBoard();if(typeof fitChat==='function')fitChat()}));
 // 버튼은 최대 두 줄, 이름은 한 줄에 들어가도록 글자 크기 맞추기
 function fitBuzzers(){
   const bz=$('#buzzers');if(!bz.classList.contains('on'))return;
@@ -895,6 +987,8 @@ function confetti(){for(let i=0;i<80;i++){const d=document.createElement('div');
 
 /* 타이머 */
 setInterval(()=>{
+  if(MODE==='host'&&G&&G.phase==='sing'&&G.vote){
+    if(G.timer&&!G.vote.open&&(now()-G.singAt)/1000>=G.timer)openVote();else tallyVote()}
   if(!G||G.phase!=='sing'||!G.timer)return;
   const left=Math.ceil(G.timer-(now()-G.singAt)/1000);
   ['#timerTxt','#cTimer'].forEach(id=>{const el=$(id);if(!el)return;
@@ -914,6 +1008,7 @@ function goLocalSetup(){
 function startLocal(){
   if(!wordPool().length){toast('단어가 하나도 없어요! 설정을 확인해 주세요.');return}
   const names=[...document.querySelectorAll('#pInputs input')].map((i,k)=>i.value.trim()||`${k+1}번`);
+  {const bad=names.find(n=>isBad(n,S.ban));if(bad){toast(`'${bad}'은(는) 이름으로 쓸 수 없어요`);return}}
   store.set('gtm_names',names);MODE='local';
   newGame(names.map((n,i)=>({id:'p'+i,name:n,color:COLORS[i]})));
   $('#gCodeTag').textContent='';$('#gJoinBtns').style.display='none';show('game');renderGame();
@@ -942,7 +1037,7 @@ let ROOM=null,lobby=[],hostRefs=[],ONLINE={},VIEWER=false;
 function roomRef(p){return db.ref(`${ROOM_ROOT}/${ROOM}${p?'/'+p:''}`)}
 async function goHost(){
   if(goHost.busy)return;if(!fb())return;goHost.busy=true;setTimeout(()=>goHost.busy=false,3000);
-  MODE='host';lobby=[];G=null;
+  MODE='host';lobby=[];G=null;$('#hostPlay').checked=false;
   // 4자리 코드 만들기
   for(let t=0;t<10;t++){const c=String(Math.floor(1000+Math.random()*9000));const s=await db.ref(`${ROOM_ROOT}/${c}/meta`).get();
     if(!s.exists()||(Date.now()-(s.val().created||0))>6*3600e3){ROOM=c;break}}
@@ -953,15 +1048,16 @@ async function goHost(){
   $('#hostQR').src=qrSrc(340);
   $('#hostQR').onerror=()=>$('#hostQR').style.display='none';
   const jr=roomRef('joins');
-  const onJ=s=>{const v=s.val();if(!v)return;ONLINE[s.key]=v.on!==false;addJoin(s.key,v.name)};
+  const onJ=s=>{const v=s.val();if(!v)return;ONLINE[s.key]=v.on!==false;if(v.warn&&WARN[s.key]!==v.warn){WARN[s.key]=v.warn;renderChat()}addJoin(s.key,v.name);applySpect(s.key,!!v.spect)};
   jr.on('child_added',onJ);jr.on('child_changed',onJ);
-  jr.on('child_removed',s=>{delete ONLINE[s.key];lobby=lobby.filter(p=>p.id!==s.key);renderLobby();if(G)renderGame()});
+  jr.on('child_removed',s=>{delete ONLINE[s.key];delete WARN[s.key];lobby=lobby.filter(p=>p.id!==s.key);renderLobby();if(G)renderGame()});
   const hr=roomRef('holder');hr.on('value',s=>onHolder(s.val()));
   const vw=roomRef('viewer');vw.on('value',s=>{const was=VIEWER;VIEWER=!!s.val();
     // 큰 화면용이 열리면 같은 노래가 두 곳에서 나오지 않게 방장 화면 소리는 끔 (저장은 안 함)
     if(VIEWER&&!was&&!listenOff){listenOff=true;applyVol();document.querySelectorAll('.lsnBtn').forEach(b=>b.textContent='이 기기 소리 켜기');toast('큰 화면용이 열려서 이 화면 소리는 껐어요')}
     if(G&&G.viewer!==VIEWER){G.viewer=VIEWER;commit()}});
-  hostRefs=[jr,hr,vw];
+  WARN={};pushChatMeta();$('#lobbyChatSlot').appendChild($('#hChat'));const cr=chatListen(ROOM);
+  hostRefs=[jr,hr,vw,cr,...hostVoteListen(),reactListen(ROOM)];roomRef('react').remove();
   renderLobby();moveSettings('#hostSettingsSlot');show('hostLobby');
 }
 function joinURL(){return location.origin+location.pathname+'?room='+ROOM}
@@ -972,7 +1068,7 @@ function copyLink(){
 }
 function addJoin(id,name){
   if(!/^[a-z0-9_]{1,20}$/i.test(id))return;
-  name=String(name||'').slice(0,12)||'참가자';
+  name=String(name||'').slice(0,12)||'참가자';if(isBad(name,S.ban))name='참가자';
   let p=lobby.find(x=>x.id===id);
   const inGame=G&&P(id);
   if(!p&&!inGame&&(G?G.players.length:lobby.length)>=MAXP){roomRef('joins/'+id+'/full').set(true);setTimeout(()=>roomRef('joins/'+id).remove(),1500);return}
@@ -982,19 +1078,39 @@ function addJoin(id,name){
 }
 function renderLobby(){
   $('#joinCount').textContent=`(${lobby.length}명)`;
-  $('#joinedList').innerHTML=lobby.length?lobby.map(p=>`<span class="chip" style="${ONLINE[p.id]===false?'opacity:.45':''}" title="${ONLINE[p.id]===false?'연결 끊김':''}"><span class="dot" style="background:${p.color};color:${p.color};width:14px;height:14px"></span>${esc(p.name)}<button class="x" onclick="kick('${p.id}')">✕</button></span>`).join(''):'<span class="dim">참가자를 기다리는 중… 폰으로 QR을 찍거나 방 코드를 입력하세요</span>';
+  $('#joinedList').innerHTML=lobby.length?lobby.map(p=>`<span class="chip" style="${ONLINE[p.id]===false?'opacity:.45':''}" title="${ONLINE[p.id]===false?'연결 끊김':''}"><span class="dot" style="background:${p.color};color:${p.color};width:14px;height:14px"></span>${esc(p.name)}${p.id===HOSTP?' <span class="dim" style="font-size:14px">(방장)</span>':''}${p.spect?' <span class="dim" style="font-size:14px">관전</span>':''}<button class="x" onclick="${p.id===HOSTP?"$('#hostPlay').checked=false;toggleHostPlay()":`kick('${p.id}')`}">✕</button></span>`).join(''):'<span class="dim">참가자를 기다리는 중… 폰으로 QR을 찍거나 방 코드를 입력하세요</span>';
   $('#hostStartBtn').disabled=lobby.length<2;
 }
 function kick(id){roomRef('joins/'+id).remove()}
+// 관전 전환: 관전자는 마이크 잡기·투표·순위에서 빠지고, 화면·소리·채팅·반응은 그대로
+function applySpect(id,on){
+  const lp=lobby.find(x=>x.id===id);if(lp&&!!lp.spect!==on){lp.spect=on;if(!G)renderLobby()}
+  if(!G)return;const p=P(id);if(!p||!!p.spect===on)return;
+  p.spect=on;
+  if(on&&G.holder===id&&G.phase==='sing'){endVote();G.holder=null;G.phase='grab';G.msg=`${p.name} 관전으로 바뀌었어요. 다시 마이크 쟁탈전!`;openGrab()}
+  else G.msg=on?`${p.name} 관전으로 바뀌었어요.`:`${p.name} 다시 참여해요!`;
+  commit();
+}
+function setSpect(id,on){if(id===HOSTP)applySpect(id,on);else roomRef('joins/'+id+'/spect').set(on)}
+function pMenu(id){
+  const p=P(id);if(!p||MODE!=='host')return;closePMenu();
+  const d=document.createElement('div');d.id='pMenu';d.className='pmenu';
+  d.innerHTML=`<div class="pm-box"><div class="pm-name" style="color:${p.color}">${esc(p.name)}</div>
+    <button class="btn b-mint" onclick="setSpect('${id}',${!p.spect});closePMenu()">${p.spect?'다시 참여시키기':'관전으로 바꾸기'}</button>
+    ${id===HOSTP?'':`<button class="btn b-red" onclick="closePMenu();askRemove('${id}')">게임에서 빼기</button>`}
+    <button class="btn b-ghost" onclick="closePMenu()">닫기</button></div>`;
+  d.onclick=e=>{if(e.target===d)closePMenu()};document.body.appendChild(d);
+}
+function closePMenu(){const m=$('#pMenu');if(m)m.remove()}
 function askRemove(id){
   const p=P(id);if(!p||MODE!=='host')return;
   if(!confirm(`${p.name}을(를) 게임에서 뺄까요? (다시 들어오면 0칸부터 시작해요)`))return;
-  G.players=G.players.filter(x=>x.id!==id);if(G.holder===id){G.holder=null;G.phase='grab';openGrab()}
+  G.players=G.players.filter(x=>x.id!==id);if(G.holder===id){endVote();G.holder=null;G.phase='grab';openGrab()}
   roomRef('joins/'+id).remove();commit();
 }
 function startHost(){
   if(!wordPool().length){toast('단어가 하나도 없어요! 설정을 확인해 주세요.');return}
-  newGame(lobby);G.viewer=VIEWER;roomRef('meta/status').set('playing');
+  newGame(lobby);G.viewer=VIEWER;roomRef('meta/status').set('playing');$('#gControls').after($('#hChat'));
   {const vi=$('#voiceInd');vi.classList.add('inflow','hostin');$('#rightCol').prepend(vi)}
   $('#gCodeTag').textContent='방 '+ROOM;$('#gJoinBtns').style.display='inline-flex';$('#gJoinBtns').style.gap='8px';show('game');lockGrab();commit();
 }
@@ -1009,13 +1125,28 @@ function onHolder(v){
     actGrab(v);
   }else if(G.phase==='sing'&&v!==G.holder){roomRef('holder').set(G.holder)}
 }
+const HOSTP='hostplayer';
+function toggleHostPlay(nameOnly){
+  const on=$('#hostPlay').checked,nm=($('#hostPName').value.trim()||'방장').slice(0,12);
+  if(on&&isBad(nm,S.ban)){toast('이름에 쓸 수 없는 말이 들어 있어요');$('#hostPlay').checked=false;lobby=lobby.filter(p=>p.id!==HOSTP);renderLobby();return}
+  const ex=lobby.find(p=>p.id===HOSTP);
+  if(on){if(ex)ex.name=nm;else if(!nameOnly){if(lobby.length>=MAXP){toast('방이 가득 찼어요');$('#hostPlay').checked=false;return}lobby.unshift({id:HOSTP,name:nm,color:COLORS[lobby.length%MAXP]})}}
+  else lobby=lobby.filter(p=>p.id!==HOSTP);
+  renderLobby();
+}
+function hostPlays(){return MODE==='host'&&G&&G.players.some(p=>p.id===HOSTP)}
+// 방장이 내 마이크 잡기: 폰과 똑같이 먼저 잡은 사람이 이기도록 같은 방식(transaction)으로
+function hostGrab(){
+  if(!hostPlays()||G.phase!=='grab')return;const me=P(HOSTP);if(!me||isMuted(me))return;
+  roomRef('holder').transaction(cur=>cur===null?HOSTP:undefined,(err,ok)=>{if(!ok)toast('앗, 한 발 늦었어요!')},false);
+}
 // 호스트가 직접 고른 경우 holder도 맞춰 주기
 const _actGrab=actGrab;
 actGrab=function(id){const ok=_actGrab(id);if(ok&&MODE==='host')roomRef('holder').set(id);return ok};
 function leaveHost(silent){
   {const vi=$('#voiceInd');vi.classList.remove('inflow','hostin');document.body.appendChild(vi)}
-  rtcTeardown();hostRefs.forEach(r=>r.off());hostRefs=[];
-  if(ROOM&&db){try{roomRef().onDisconnect().cancel()}catch(e){}roomRef().remove()}ROOM=null;MODE=null;if(!silent)show('home');
+  rtcTeardown();hostRefs.forEach(r=>r.off());hostRefs=[];chatOff();
+  if(ROOM&&db){try{roomRef().onDisconnect().cancel()}catch(e){}roomRef().remove()}ROOM=null;MODE=null;renderChat();if(!silent)show('home');
 }
 
 /* ---------- 큰 화면용(관전) ---------- */
@@ -1036,8 +1167,8 @@ async function startViewer(code){
     if(!st||!st.players){G=null;$('#wordcard').className='wordcard back';$('#wordcard').innerHTML='<div class="backlogo">GRAB<br>THE MIC</div>';
       $('#gStatus').innerHTML=`<div class="big neon-mint">방 ${code}</div><div class="msg">방장이 게임을 시작하면 여기에 크게 보여요</div>`;$('#board').innerHTML='';show('game');return}
     const flip=!G||!G.card||!st.card||G.card.w!==st.card.w;G=st;show('game');renderGame(flip&&st.phase==='grab');rtcSync(G,'__view')});
-  mr.on('value',s=>{if(!s.exists()){toast('방장이 방을 닫았어요');location.href=location.pathname}});
-  vRefs=[sr,jr,mr];show('game');
+  mr.on('value',s=>{if(!s.exists()){toast('방장이 방을 닫았어요');location.href=location.pathname;return}chatMeta=(s.val()||{}).chat||{mode:'off',ban:''};renderChat()});
+  vRefs=[sr,jr,mr,chatListen(code),reactListen(code)];show('game');
 }
 /* ---------- 참가자(클라이언트) ---------- */
 let ME=null,CROOM=null,cRefs=[],cState=null,cJoins={},cMeta={};
@@ -1057,6 +1188,7 @@ async function _joinRoom(){
   if(!fb())return;
   const m=await db.ref(`${ROOM_ROOT}/${code}/meta`).get();
   if(!m.exists()||m.val().app!=='grabmic'){$('#jErr').textContent='그런 방이 없어요. 코드를 확인해 주세요.';return}
+  if(isBad(name,(m.val().chat||{}).ban)){$('#jErr').textContent='이름에 쓸 수 없는 말이 들어 있어요. 다른 이름으로 해 주세요.';return}
   store.set('gtm_myname',name);
   let ids={};try{ids=JSON.parse(sessionStorage.getItem('gtm_ids')||'{}')}catch(e){}
   ME=ids[code]||null;
@@ -1076,15 +1208,17 @@ async function _joinRoom(){
   const sr=db.ref(`${ROOM_ROOT}/${code}/state`),jr=db.ref(`${ROOM_ROOT}/${code}/joins`),mr=db.ref(`${ROOM_ROOT}/${code}/meta`);
   sr.on('value',s=>{cState=s.val();renderClient()});
   jr.on('value',s=>{cJoins=s.val()||{};if(CROOM&&cJoins[ME]&&cJoins[ME].full){leaveClient('방이 가득 찼어요 (최대 '+MAXP+'명).');return}if(CROOM&&!cJoins[ME]){leaveClient('방에서 나가게 되었어요.');return}renderClient()});
-  mr.on('value',s=>{if(CROOM&&!s.exists()){leaveClient('방장이 방을 닫았어요.');return}cMeta=s.val()||{};renderClient()});
-  cRefs=[sr,jr,mr];
+  mr.on('value',s=>{if(CROOM&&!s.exists()){leaveClient('방장이 방을 닫았어요.');return}cMeta=s.val()||{};chatMeta=cMeta.chat||{mode:'off',ban:''};renderClient();renderChat()});
+  chatStrike=0;chatLock=0;cRefs=[sr,jr,mr,chatListen(code),reactListen(code)];
   const vi=$('#voiceInd');vi.classList.add('inflow');$('#cVoiceBar').before(vi);
   $('#cMe').textContent=`${name} · 방 ${code}`;show('client');renderClient();
 }
-function leaveClient(msg){const vi=$('#voiceInd');vi.classList.remove('inflow');document.body.appendChild(vi);rtcTeardown();releaseMic();cRefs.forEach(r=>r.off());cRefs=[];CROOM=null;cState=null;show('home');if(msg)toast(msg)}
+function leaveClient(msg){const vi=$('#voiceInd');vi.classList.remove('inflow');document.body.appendChild(vi);rtcTeardown();releaseMic();cRefs.forEach(r=>r.off());cRefs=[];chatOff();CROOM=null;cState=null;renderChat();show('home');if(msg)toast(msg)}
 let lastClientPhase=null,lastHolder=null;
 function renderClient(){
-  _renderClient();
+  _renderClient();renderChat();
+  {const b=$('#cSpect'),j=CROOM&&cJoins[ME];if(b){b.style.display=j&&!(cState&&cState.phase==='over')?'inline-block':'none';
+    b.textContent=j&&j.spect?'다시 참여하기':'관전으로 바꾸기'}}
   const on=!!((cState&&cState.voice)||cMeta.voice);
   const vb=$('#cVoiceBar');
   vb.style.display=on?'block':'none';
@@ -1126,10 +1260,10 @@ function _renderClient(){
   G=s; // 타이머·판정용
   const me=s.players.find(p=>p.id===ME);
   if(!me){B.innerHTML='<div class="cl-state" style="margin-top:40px">곧 참여할 수 있어요…</div>';return}
-  const muted=me.waiting||me.mutedThrough>=s.round;
-  const active=s.players.filter(p=>!p.waiting),rank=1+active.filter(p=>p.pos>me.pos).length;
+  const muted=me.waiting||me.spect||me.mutedThrough>=s.round;
+  const active=s.players.filter(p=>!p.waiting&&!p.spect),rank=1+active.filter(p=>p.pos>me.pos).length;
   const sp=specialAt(me.pos,s.len,s.special);
-  $('#cPos').textContent=me.waiting?'다음 판부터 참여':`${me.pos}/${s.len}칸 · ${rank}위/${active.length}명`;
+  $('#cPos').textContent=me.spect?'관전 중':me.waiting?'다음 판부터 참여':`${me.pos}/${s.len}칸 · ${rank}위/${active.length}명`;
   let h=`<div class="dim" style="margin-top:6px">${s.round}라운드</div>`;
   if(s.phase==='ready'){
     h+=`<div class="cl-word neon-pink" style="font-size:40px;margin-top:30px">다음 카드</div><div class="cl-state">방장이 카드를 뒤집기를 기다려요…</div><div class="dim" style="margin-top:8px;font-size:18px">${esc(s.msg||'')}</div>`;
@@ -1137,8 +1271,8 @@ function _renderClient(){
     h+=`<div class="cl-word neon-mint">${esc(s.card.w)}</div><div class="dim">맞히면 ${'●'.repeat(s.card.s)} ${s.card.s}칸</div>
       ${s.songs&&s.songs!=='any'?`<div><span class="cond">${songWord(s)}만 정답!</span></div>`:''}
       ${sp?`<div><span class="cond">${SPECIALS[sp].ic} ${SPECIALS[sp].cond}</span></div>`:''}
-      <button class="bigmic" id="micBtn" ${muted?'disabled':''} onclick="clientGrab()">${muted?'🤐':'🎤'}</button>
-      <div class="cl-state">${me.waiting?'게임 중에 들어왔어요. 다음 판부터 함께해요!':muted?'음소거 중이에요. 다음 라운드가 끝날 때까지 쉿!':'떠오르면 마이크를 눌러요!'}</div>
+      <button class="bigmic" id="micBtn" ${muted?'disabled':''} onclick="clientGrab()">${me.spect?'<span style="font-size:.4em">관전</span>':muted?'🤐':'🎤'}</button>
+      <div class="cl-state">${me.spect?'관전 중이에요. 아래 \'다시 참여하기\'를 누르면 마이크를 잡을 수 있어요.':me.waiting?'게임 중에 들어왔어요. 다음 판부터 함께해요!':muted?'음소거 중이에요. 다음 라운드가 끝날 때까지 쉿!':'떠오르면 마이크를 눌러요!'}</div>
       ${s.msg?`<div class="dim" style="margin-top:6px">${esc(s.msg)}</div>`:''}`;
   }else if(s.phase==='sing'){
     const hp=s.players.find(p=>p.id===s.holder)||{name:'?'};
@@ -1147,7 +1281,9 @@ function _renderClient(){
       <button class="bigmic ${mine?'mine':''}" disabled>${mine?'🎤':'🎶'}</button>
       <div class="cl-state" style="font-size:28px">${mine?'내가 잡았어요! 노래하세요!':`${esc(hp.name)} 이(가) 노래하는 중…`}</div>
       ${mine&&sp?`<div><span class="cond">${SPECIALS[sp].ic} ${SPECIALS[sp].cond}</span></div>`:''}
-      ${mine&&s.timer?`<div class="timer" id="cTimer">${s.timer}</div>`:''}`;
+      ${mine&&s.timer?`<div class="timer" id="cTimer">${s.timer}</div>`:''}
+      ${!mine&&s.react!==false?reactRow():''}
+      ${s.vote?clientVote(s,me,mine):''}`;
     if(mine&&lastHolder!==ME){try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}
   }else if(s.phase==='over'){
     const w=s.players.find(p=>p.id===s.winner)||{name:'?'};
@@ -1155,15 +1291,237 @@ function _renderClient(){
   }
   B.innerHTML=h;lastClientPhase=s.phase;lastHolder=s.holder;
 }
+function toggleSpect(){
+  if(!CROOM||!cJoins[ME])return;const on=!cJoins[ME].spect;
+  if(on&&cState&&cState.holder===ME&&cState.phase==='sing'&&!confirm('지금 노래하는 중이에요. 관전으로 바꾸면 차례가 넘어가요. 바꿀까요?'))return;
+  db.ref(`${ROOM_ROOT}/${CROOM}/joins/${ME}/spect`).set(on);
+}
 function clientGrab(){
   if(!CROOM||!cState||cState.phase!=='grab')return;
-  const me=cState.players.find(p=>p.id===ME);if(!me||me.mutedThrough>=cState.round)return;
+  const me=cState.players.find(p=>p.id===ME);if(!me||me.spect||me.mutedThrough>=cState.round)return;
   if(cState.voice&&micGranted&&IS_MOBILE&&!micStream)getMic().catch(()=>{});   // 탭하는 순간 마이크 켜기
   db.ref(`${ROOM_ROOT}/${CROOM}/holder`).transaction(cur=>cur===null?ME:undefined,(err,committed)=>{
     if(committed){sfx.grab();try{navigator.vibrate&&navigator.vibrate(150)}catch(e){}}
     else{toast('앗, 한 발 늦었어요!');const off=()=>{if(!rtc.broadcasting&&!(cState&&cState.holder===ME))idleMic()};
       (micPending||Promise.resolve()).then(()=>setTimeout(off,300),()=>{})}
   },false);
+}
+
+/* ===================== 채팅 + 나쁜 말 거르기 =====================
+   - 띄어쓰기·숫자·기호를 끼워 넣어도(시 1 발, 시.발) 걸러요.
+   - 영어 자판으로 친 욕(tlqkf 등), 초성(ㅅㅂ)도 걸러요.
+   - 방장이 설정에 적은 금지어도 같은 방식으로 걸러요.
+   - 보내기 전에 막고, 화면에 보여 줄 때도 한 번 더 검사해서 가려요. */
+const BAD_A=("씨발,시발,씨빨,시빨,씨바,씨팔,시팔,씨벌,시벌,쓰발,쓰벌,씌발,싀발,쒸발,쉬발,슈발,씨부랄,시부랄,씨부럴,시부럴,십팔,씹팔,씹,좆,좃같,존나,존니,존내,졸라,졸래,존맛,병신,븅신,빙신,병싄,지랄,ㅈㄹ,개새,개색,개쌔,개새끼,새끼,색기,섀끼,쌔끼,개같,개놈,개년,개소리,개빡,썅,염병,옘병,엿먹,엿같,닥쳐,닥치라,꺼져,꺼지라,뒤질,디질,뒤져라,디져라,죽을래,등신,찐따,븅,또라이,돌아이,미친,미췬,미쳣,변태야,변태새,변태같,변태놈,변태냐,너변태,쓰레기같,"+
+  "느금,느개비,느그엄마,느그애미,니애미,니애비,니미럴,엠창,엄창,앰창,엠뒤,앰뒤,부모없,"+
+  "일베,일게이,메갈,워마드,노무노무,한남충,한남,김치녀,된장녀,틀딱,급식충,맘충,진지충,설명충,노인충,잼민,쪽바리,짱깨,짱개,깜둥,흑형,"+
+  "섹스,강간,ㅅㅂ,ㅆㅂ,ㅄ,ㅂㅅ,ㅈㄴ,ㅁㅊ,ㅅㄲ,ㄱㅅㄲ,ㄴㄱㅁ,ㄷㅊ,ㄲㅈ,ㅆㄹㄱ,ㅈ같,ㅆ발,ㅅ발,ㅆ바,"+
+  "tlqkf,tlqk,tlvkf,qudtls,whssk,wlfkf,rotorl,torl,alcls,ekrcu,rjwu,smrma,ehdtls,"+
+  "fuck,fuk,fck,fxck,shit,sht,bitch,btch,asshole,bastard,dick,pussy,cunt,motherf,wtf,stfu,nigger,nigga,retard,slut,whore,sex,porn").split(',');
+// 정상적인 말인데 걸리는 경우 (먼저 지워 두고 검사)
+const BAD_OK=("다시발,가시발,시발점,시발역,시바견,시바이누,새끼손가락,새끼발가락,새끼고양이,새끼강아지,새끼오리,새끼곰,새끼새,새끼돼지,아미친구,미친구,"+
+  "불꺼져,불이꺼져,꺼져있,꺼져서,꺼져가,꺼져버,한남동,한남대교,한녀석,씹어먹,씹고,씹는,씹을,"+
+  "쌔끼리,졸라맨,한남자,등신대,미친다,언니엄마,언니아빠").split(',');
+// 앞뒤 말과 붙으면 다른 뜻이 되기 쉬운 말은 '낱말 첫머리'에서만 검사 (띄어 쓴 한 글자는 이어 붙여서)
+const BAD_T="야동,니미,한녀,운지,성기,니거,애미,애비,에미,홍어,니엄마,니아빠,니애비,느그".split(',');
+const BAD_T_OK="한녀석,야동생,야동네,야동물,야동요,운지법,성기훈,애비뉴,에미넴,변태과정,니거야,니거니,니거지,니거다,니거냐,니거라,니거고".split(',');
+const BAD_NUM=["시8","씨8","ㅅ8","ㅆ8","십8","개18","18놈","18년","ㅅ1ㅂ","ㅆ1ㅂ","시1발"];
+// 추가 목록 (변형 욕설·모욕·패드립·커뮤니티/혐오 용어·성적인 말·영어/로마자 욕)
+BAD_A.push(..."씨빠,시빠,씨바라,씨바알,씨이발,시이발,싸발,쓰바,쓰빠,씨뱔,시뱔,씨블,시블,씌벌,씹새,씹쌔,씹창,씹덕,씹년,씹놈,십새,십쌔,십쉐,십색,씹쉐,쉬펄,씨펄,시펄,좆까,좃까,좆밥,좃밥,좆도,좆나,조까,존만,좆만,졸랭,존버,존잼,존못,개쉐,개쉑,개섀,개색히,개색끼,개새기,개세끼,개씹,개지랄,개좆,개년,개노답,개돼지,새퀴,새키,쉐끼,쉑히,쉐리,쌍놈,쌍년,썅놈,썅년,상년,잡놈,잡년,호로새,호로자식,후레자식,지럴,즤랄,지롤,병딱,병쉰,븅딱,빙딱,븽신,뵹신,병자새,ㅂㅅ같,머저리,얼간이,멍청이,멍청아,멍청한놈,돌대가리,빡대가리,대가리깨,닭대가리,저능아,저능,정신병자,정박아,지진아,정신병걸,또라이,도라이,돌아이,꼴통,찐따,쩌리,루저새,싸가지,싹수없,극혐,닥쳐,닥치,입닥,아가리,주둥이닥,꺼지셈,꺼지세,꺼졍,죽을래,죽여버,죽일래,뒤져,디져,자살해,자살하,재기해,엄마없,아빠없,부모없,애미없,애비없,애미뒤,애비뒤,니애미뒤,애미터,애미리스,애비리스,앰생,엠생,엠창,엄창,앰창,니엄창,느그애비,느그부모,느그아부지,느그어매,니부모,부모님돌,엄마팔,니할매,고아새,메퇘지,페미나치,꼴페미,꼴페,보슬아치,보적보,자적자,김치남,상폐녀,퐁퐁남,설거지론,오조오억,웅앵웅,피싸개,소추,실좆,냄저,허버허버,노짱,노알라,앙기모,기모띠,기모찌,야스,떡치,떡쳐,섹파,원나잇,창녀,창놈,갈보,화냥,매춘,성매매,몸팔,자위,딸딸이,딸치,오르가즘,콘돔,성관계,성교,개독,개슬람,똥남아,쪽발이,떼놈,되놈,짱꼴라,니그로,흑인새,전라디언,빨갱이,좌좀,수꼴,대깨문,대깨윤,문재앙,토착왜구,ㅈㄲ,ㅈㄹㄴ,ㅅㅌㅊ,ㅍㅌㅊ,ㅎㅌㅊ,ㄴㅇㅁ,ㅂㅅㅅㄲ,ㅁㅊㄴ,ㅅㅂㄴ,whwrk,shibal,ssibal,sibal,sival,ssival,byungsin,byeongsin,jonna,jonnna,gaesaekki,gaesaeki,fucker,phuck,fxxk,fuq,bullshit,dumbass,jackass,asshole,wanker,twat,douche,faggot,dyke,kys,killyourself,chink,gook,hentai,nude,boobs,penis,vagina,horny,nigg,걸레년,쥐박,닭근혜".split(','));
+BAD_OK.push(..."미친듯,씨방,씨방새싹,상년도,상년대,호로록,재수없이도,닥치는대로,닥치고있,닥칠,닥쳐올,닥쳐오,닥쳤,뒤져봐,뒤져보,뒤져서,뒤져도,뒤져야,뒤져볼,엄마없이,아빠없이,부모없이,떡치기,야스오,야스민,저능률,들이닥,성교육,자위대,자위권,땅따먹기,딱지따먹기".split(','));
+BAD_T.push(..."노무,병맛,쓰레기새".split(','));
+BAD_T_OK.push(..."노무사,노무현,노무관리,홍어회,홍어무침,홍어삼합".split(','));
+BAD_NUM.push('1찍','2찍','10새','ㅅ1ㅂ');
+function chatNorm(t,keepNum){return String(t||'').normalize('NFC').toLowerCase().replace(keepNum?/[^가-힣ㄱ-ㅎㅏ-ㅣa-z0-9]/g:/[^가-힣ㄱ-ㅎㅏ-ㅣa-z]/g,'')}
+function banList(b){return String(b||'').split(/[,\n\s]+/).map(w=>chatNorm(w)).filter(w=>w.length>0)}
+function isBad(text,ban){
+  let n=chatNorm(text);
+  const nn=chatNorm(text,true);
+  // 한 글자씩 띄어 쓴 말(미 친)도 붙여서 검사 — 위에서 이미 공백을 다 빼므로 자동으로 됨
+  for(const w of banList(ban))if(n.includes(w))return true;   // 방장 금지어는 예외 없이
+  for(const ok of BAD_OK)n=n.split(ok).join('·');
+  if(BAD_A.some(w=>n.includes(w)))return true;
+  const tk=String(text||'').normalize('NFC').toLowerCase().split(/\s+/).map(x=>chatNorm(x)).filter(Boolean),cand=[];
+  for(let i=0;i<tk.length;i++){let s=tk[i];cand.push(s);for(let j=i;j+1<tk.length&&[...tk[j]].length===1;j++){s+=tk[j+1];cand.push(s)}}
+  if(cand.some(c=>!BAD_T_OK.some(o=>c.startsWith(o))&&BAD_T.some(w=>c.startsWith(w))))return true;
+  if(BAD_NUM.some(w=>nn.includes(w)))return true;
+  if(/[ㅗ]/.test(n))return true;   // 홀로 쓴 'ㅗ' (가운뎃손가락)
+  if(/^(18)+$/.test(nn))return true;
+  return false;
+}
+
+const QUICK=["잘했어!","한 번 더!","그 노래 알아!","아깝다!","와 대박!","화이팅!","다음은 나야!","ㅋㅋㅋ"];
+let CHAT=[],chatRefs=[],chatMeta={mode:'off',ban:''},chatStrike=0,chatLock=0,chatLast=0,WARN={};
+function pushChatMeta(){if(MODE==='host'&&ROOM&&db)roomRef('meta/chat').set({mode:S.chat||'quick',ban:S.ban||''})}
+function chatListen(code){
+  chatOff();CHAT=[];
+  const r=db.ref(`${ROOM_ROOT}/${code}/chat`);
+  r.on('child_added',s=>{const v=s.val();if(!v||typeof v.text!=='string')return;
+    CHAT.push(Object.assign({k:s.key},v));CHAT.sort((a,b)=>((a.t||0)-(b.t||0))||(a.k<b.k?-1:1));
+    if(CHAT.length>80)CHAT=CHAT.slice(-80);
+    if(MODE==='host'&&CHAT.length>60)CHAT.slice(0,CHAT.length-60).forEach(m=>r.child(m.k).remove());   // 오래된 말은 정리
+    renderChat()});
+  r.on('child_removed',s=>{CHAT=CHAT.filter(m=>m.k!==s.key);renderChat()});
+  chatRefs=[r];renderChat();return r;
+}
+function chatOff(){chatRefs.forEach(r=>r.off());chatRefs=[];CHAT=[]}
+function chatMode(){return MODE==='host'?(S.chat||'quick'):(chatMeta.mode||'off')}
+function chatBan(){return MODE==='host'?(S.ban||''):(chatMeta.ban||'')}
+// 화면에 보여 줄 말 (정해진 말만 모드인데 다른 말이 들어왔거나, 나쁜 말이면 가림)
+function chatShow(m){
+  const ban=chatBan();
+  if(!m.host&&chatMode()==='quick'&&!QUICK.includes(m.text))return null;
+  const t=String(m.text).slice(0,60);
+  return isBad(t,ban)?null:t;
+}
+function chatName(m){
+  if(m.host)return '방장';
+  const pl=(G&&G.players)||(cState&&cState.players)||[];const p=pl.find(x=>x.id===m.id);
+  const n=String((p&&p.name)||m.name||'참가자').slice(0,12);
+  return isBad(n,chatBan())?'참가자':n;
+}
+function chatColor(m){const pl=(G&&G.players)||(cState&&cState.players)||[];const p=pl.find(x=>x.id===m.id);return p?p.color:'var(--mint)'}
+function chatHTML(list){return list.map(m=>{const t=chatShow(m);
+  return `<div class="cm ${m.host?'hostm':''}"><span class="cn" style="color:${m.host?'var(--yellow)':chatColor(m)}">${esc(chatName(m))}</span>${t===null?'<span class="hid">(가려진 말)</span>':esc(t)}</div>`}).join('')}
+function renderChat(){
+  const mode=chatMode();
+  // 참가자 화면
+  const cc=$('#cChat');
+  if(cc){const on=!!CROOM&&mode!=='off';cc.style.display=on?'block':'none';
+    if(on){$('#cLog').innerHTML=chatHTML(CHAT.slice(-4));
+      const q=$('#cQuick');if(!q.dataset.ok){q.dataset.ok=1;q.innerHTML=QUICK.map((t,i)=>`<button onclick="sendChat(QUICK[${i}],true)">${esc(t)}</button>`).join('')}
+      $('#cFree').style.display=mode==='free'?'flex':'none'}}
+  // 방장·큰 화면
+  const hc=$('#hChat');
+  if(hc){const on=((MODE==='host'&&!!ROOM)||MODE==='view')&&mode!=='off';hc.style.display=on?'block':'none';
+    if(on){const many=$('#game').classList.contains('many');$('#hLog').innerHTML=chatHTML(CHAT.slice(many?-4:-6));
+      const ws=MODE==='host'?Object.keys(WARN).filter(id=>WARN[id]>0):[];
+      const nm=id=>{const p=(G&&P(id))||lobby.find(x=>x.id===id);return p?p.name:'참가자'};
+      const wh=ws.length?`<details><summary>주의 ${ws.length}명</summary><div class="wl">막힌 말을 보내려 한 횟수<br>${ws.map(id=>`${esc(nm(id))} ${WARN[id]}회`).join('<br>')}</div></details>`:'';
+      if($('#hWarn').dataset.h!==wh){$('#hWarn').dataset.h=wh;$('#hWarn').innerHTML=wh}
+      fitChat()}}
+}
+// 방장·큰 화면: 남은 높이만큼만 채팅을 보여 줌 (넘치면 오래된 말부터 안 보임)
+function fitChat(){
+  const lg=$('#hLog');if(!lg||!$('#game').classList.contains('on')||!$('#hChat').closest('#game')){if(lg)lg.style.maxHeight='';return}
+  lg.style.maxHeight='';
+  const free=window.innerHeight-lg.getBoundingClientRect().top-($('#hIn').offsetParent?$('#hIn').parentElement.offsetHeight+14:0)-22;
+  lg.style.maxHeight=Math.max(48,Math.min(free,lg.scrollHeight))+'px';
+}
+function sendChat(text,quick){
+  if(!CROOM||!db)return false;
+  const now=Date.now(),mode=chatMeta.mode||'off';
+  if(now<chatLock){toast(`채팅을 잠시 쉬는 중이에요 (${Math.ceil((chatLock-now)/1000)}초)`);return false}
+  if(mode==='off'||(!quick&&mode!=='free'))return false;
+  text=String(text||'').replace(/\s+/g,' ').trim().slice(0,40);if(!text)return false;
+  if(quick&&!QUICK.includes(text))return false;
+  if(now-chatLast<1500){toast('조금 천천히 보내 주세요');return false}
+  if(isBad(text,chatMeta.ban)){
+    chatStrike++;db.ref(`${ROOM_ROOT}/${CROOM}/joins/${ME}/warn`).set(chatStrike);
+    if(chatStrike%3===0){chatLock=now+60000;toast('막힌 말을 여러 번 보내서 1분 동안 채팅을 쉬어요')}
+    else toast('그 말은 보낼 수 없어요. 고운 말로 써 주세요');
+    return false}
+  chatLast=now;
+  const me=cState&&cState.players&&cState.players.find(p=>p.id===ME);
+  db.ref(`${ROOM_ROOT}/${CROOM}/chat`).push({id:ME,name:(me&&me.name)||(cJoins[ME]&&cJoins[ME].name)||'',text,q:quick?1:0,t:firebase.database.ServerValue.TIMESTAMP});
+  return true;
+}
+function freeChat(){const i=$('#cIn');sendChat(i.value,false);i.value=''}
+function hostChat(){
+  const i=$('#hIn'),t=i.value.replace(/\s+/g,' ').trim().slice(0,60);i.value='';
+  if(!t||MODE!=='host'||!ROOM)return;
+  roomRef('chat').push({id:'__host',name:'방장',text:t,host:1,t:firebase.database.ServerValue.TIMESTAMP});
+}
+{const _rg=renderGame;renderGame=function(...a){const r=_rg.apply(this,a);if(MODE==='host'||MODE==='view')renderChat();return r}}
+function clearChat(){if(MODE==='host'&&ROOM&&confirm('채팅을 모두 지울까요?'))roomRef('chat').remove()}
+
+
+/* ===================== 정답 투표 (온라인 방) =====================
+   노래가 끝나면(부른 사람이 '다 불렀어요' / 방장이 '투표 열기' / 타이머 끝) 투표가 열려요.
+   부른 사람·중간 입장 대기자·접속 끊긴 사람은 빼고, 과반이 나오거나 모두 투표하면 정해져요(동점은 정답).
+   방장은 언제든 정답/오답을 직접 눌러 결과를 바꿀 수 있어요. */
+let VOTES={},myVote={};
+function voteOn(){return MODE==='host'&&!!ROOM&&G&&G.voteMode&&G.voteMode!=='off'}
+function voters(){return G.players.filter(p=>p.id!==G.holder&&p.id!==HOSTP&&!p.waiting&&!p.spect&&ONLINE[p.id]!==false)}
+function voteBox(v){
+  if(!v.open)return `<div class="vbox dim">노래가 끝나면 맞았는지 투표해요</div>`;
+  return `<div class="vbox"><span>투표</span><span class="vo">맞아요 ${v.ok}</span><span class="vx">아니에요 ${v.no}</span><span class="dim">${v.ok+v.no}/${v.need}명</span></div>`;
+}
+function openVote(){if(!G||G.phase!=='sing'||!G.vote||G.vote.open)return;G.vote.open=true;sfx.flip&&sfx.flip();tallyVote(true)}
+function endVote(){if(G)G.vote=null;VOTES={};if(MODE==='host'&&ROOM&&db){roomRef('votes').remove();roomRef('voteReq').remove()}}
+function closeVote(){const v=G&&G.vote;if(!v||!v.open||!(v.ok+v.no))return;actJudge._auto=true;try{actJudge(v.ok>=v.no)}finally{actJudge._auto=false}}
+function tallyVote(force){
+  if(!G||!G.vote||G.phase!=='sing'){return}
+  const v=G.vote,vs=voters(),got=VOTES[v.sid]||{};
+  let ok=0,no=0;vs.forEach(p=>{if(got[p.id]===1)ok++;else if(got[p.id]===0)no++});
+  const ch=force||ok!==v.ok||no!==v.no||vs.length!==v.need;
+  v.ok=ok;v.no=no;v.need=vs.length;
+  if(v.open&&(G.voteMode==='auto'||G.holder===HOSTP)&&v.need>0){
+    const J=x=>{actJudge._auto=true;try{actJudge(x)}finally{actJudge._auto=false}};
+    if(ok>v.need/2){J(true);return}
+    if(no>v.need/2){J(false);return}
+    if(ok+no>=v.need){J(ok>=no);return}
+  }
+  if(ch)commit();
+}
+function hostVoteListen(){
+  VOTES={};roomRef('votes').remove();roomRef('voteReq').remove();
+  const vr=roomRef('votes');vr.on('value',s=>{VOTES=s.val()||{};tallyVote()});
+  const rq=roomRef('voteReq');rq.on('value',s=>{const v=s.val();if(v&&G&&G.vote&&v===G.vote.sid)openVote()});
+  return [vr,rq];
+}
+// 참가자 화면
+function clientVote(s,me,mine){
+  const v=s.vote;
+  if(mine){
+    if(!v.open)return `<button class="btn b-yellow" style="width:100%;margin-top:14px;font-size:22px;padding:16px" onclick="reqVote()">다 불렀어요! 투표 시작</button>`;
+    return `<div class="cl-state" style="margin-top:12px">친구들이 투표 중… ${v.ok+v.no}/${v.need}명</div>`;
+  }
+  if(me.waiting||me.spect)return '';
+  if(!v.open)return `<div class="dim" style="margin-top:12px">노래가 끝나면 맞았는지 투표해요</div>`;
+  const my=myVote.sid===v.sid?myVote.v:null;
+  return `<div class="cl-state" style="margin-top:12px">"${esc(s.card.w)}"이(가) 들어간 ${songWord(s)}였나요?</div>
+    <div class="vbtns"><button class="yes ${my===1?'sel':''}" onclick="castVote(1)">맞아요</button><button class="no ${my===0?'sel':''}" onclick="castVote(0)">아니에요</button></div>
+    <div class="dim" style="margin-top:6px">${v.ok+v.no}/${v.need}명 투표${my!==null?' · 바꿀 수 있어요':''}</div>`;
+}
+function castVote(x){
+  if(!CROOM||!cState||cState.phase!=='sing'||!cState.vote||!cState.vote.open||cState.holder===ME)return;
+  const sid=cState.vote.sid;myVote={sid,v:x};
+  db.ref(`${ROOM_ROOT}/${CROOM}/votes/${sid}/${ME}`).set(x);try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}
+  renderClient();
+}
+function reqVote(){if(CROOM&&cState&&cState.vote&&cState.holder===ME)db.ref(`${ROOM_ROOT}/${CROOM}/voteReq`).set(cState.vote.sid)}
+
+
+/* ===================== 노래 중 이모지 반응 =====================
+   노래하는 동안 폰에서 누르면 방장 화면·큰 화면·모든 폰에 이모지가 떠올라요. (잠깐 보였다 사라지고 기록은 지워요) */
+const REACTS=['👏','🔥','❤️','😂','🎵','👍','🤔'];
+let reactLast=0,reactRefs=[];
+function reactRow(){return `<div class="reacts">${REACTS.map((e,i)=>`<button onclick="sendReact(${i})">${e}</button>`).join('')}</div>`}
+function sendReact(i){
+  if(!CROOM||!cState||cState.phase!=='sing'||cState.holder===ME||cState.react===false)return;
+  const t=Date.now();if(t-reactLast<500)return;reactLast=t;
+  db.ref(`${ROOM_ROOT}/${CROOM}/react`).push({e:i,id:ME,t:firebase.database.ServerValue.TIMESTAMP});
+  floatReact(i,true);try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}
+}
+function reactListen(code){
+  reactOff();const r=db.ref(`${ROOM_ROOT}/${code}/react`);
+  r.on('child_added',s=>{const v=s.val()||{};
+    if(MODE==='host')setTimeout(()=>r.child(s.key).remove(),4000);
+    if(typeof v.e!=='number'||!REACTS[v.e])return;
+    if(v.t&&Math.abs(now()-v.t)>6000)return;          // 늦게 들어온 사람에게 지난 반응이 쏟아지지 않게
+    if(CROOM&&v.id===ME)return;            // 내 것은 누를 때 이미 띄움
+    floatReact(v.e)});
+  reactRefs=[r];return r;
+}
+function reactOff(){reactRefs.forEach(r=>r.off());reactRefs=[]}
+function floatReact(i,mine){
+  if(document.querySelectorAll('.fe').length>40)return;
+  const big=MODE==='host'||MODE==='view',el=document.createElement('div');el.className='fe';el.textContent=REACTS[i];
+  const x=big?(4+Math.random()*92):(mine?(30+Math.random()*40):(5+Math.random()*90));
+  el.style.left=x+'vw';el.style.fontSize=(big?Math.round(42+Math.random()*26):Math.round(30+Math.random()*14))+'px';
+  el.style.animationDuration=(2.2+Math.random()*1.2)+'s';el.style.setProperty('--dx',(Math.random()*80-40)+'px');
+  document.body.appendChild(el);setTimeout(()=>el.remove(),3600);
 }
 
 /* ===================== 음성 방송 (WebRTC) =====================
@@ -1371,7 +1729,7 @@ async function rtcBroadcast(st,myId){
   const base=rtcBase();
   base.child('gain').set(getMicVol());     // 마이크 크기는 듣는 쪽에서 반영
   const bigs=['__host'].concat(st.viewer?['__view']:[]);   // 큰 화면들(방장 화면 + 큰 화면용)
-  const ids=st.voiceTo==='host'?bigs:st.players.map(p=>p.id).filter(id=>id!==myId).concat(bigs);
+  const ids=(st.voiceTo==='host'?bigs:st.players.map(p=>p.id).filter(id=>id!==myId).concat(bigs)).filter(id=>!(MODE==='host'&&(id==='__host'||id===HOSTP)));
   // 한 대가 여럿에게 따로 보내니, 인원이 많으면 한 명당 음질을 조금 낮춰 폰·인터넷 부담을 줄여요 (노래는 충분히 들려요)
   const kbps=ids.length>20?24:ids.length>10?32:0;
   const upd=()=>{if(rtc.sid!==sid)return;const pcs=Object.values(rtc.pcs);
@@ -1434,6 +1792,7 @@ bindSettings();
 window.addEventListener('keydown',e=>{
   if(!G||MODE===null||MODE==='view'||!$('#game').classList.contains('on'))return;
   if(e.code==='Space'&&G.phase==='ready'){e.preventDefault();actFlip()}
+  else if(e.key==='Enter'&&G.phase==='grab'&&hostPlays()&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')){e.preventDefault();hostGrab()}
   else if(G.phase==='sing'&&(e.key==='o'||e.key==='O'))actJudge(true);
   else if(G.phase==='sing'&&(e.key==='x'||e.key==='X'))actJudge(false);
   else if(G.phase==='grab'&&/^[0-9]$/.test(e.key)){const i=e.key==='0'?9:+e.key-1;const p=G.players[i];if(p)actGrab(p.id)}
