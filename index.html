@@ -586,7 +586,7 @@ const FIREBASE_CONFIG = {
 /* ===================== 단어 은행 =====================
    [단어, 칸수]  — 자주 나오는 단어일수록 1칸, 드물수록 3칸 */
 const W1 = "사랑,너,나,우리,하늘,별,밤,꿈,눈물,바람,비,마음,오늘,안녕,함께,다시,하나,세상,노래,시간,기억,행복,웃음,봄,친구,빛,처음,영원히,사랑해,좋아해,보고 싶어,미안해,고마워,달,손,어제,내일,혼자,지금,눈,이별,그대,얼굴,이름,소원,새로운,떠나,멀리";
-const W2 = "바다,꽃,여름,겨울,가을,태양,구름,무지개,새벽,아침,거리,길,집,엄마,추억,편지,비밀,거짓말,심장,날개,우주,기적,천사,소녀,소년,여행,파도,노을,하얀,빨간,파란,춤,파티,주인공,공주,약속,첫눈,눈빛,목소리,그림자,불꽃,반짝반짝,두근두근,달려,날아,기다려,미소,향기,선물,하루,별빛,햇살,첫사랑,고백,운명,청춘,그리움,낭만,이별 노래,밤하늘,바닷가,유리,멜로디,꽃잎,봄날,문,창문,전화,빗물,하늘색,노란,눈사람,크리스마스,생일";
+const W2 = "바다,꽃,여름,겨울,가을,태양,구름,무지개,새벽,아침,거리,길,집,엄마,추억,편지,비밀,거짓말,심장,날개,우주,기적,천사,소녀,소년,여행,파도,노을,하얀,빨간,파란,춤,파티,주인공,공주,약속,첫눈,눈빛,목소리,그림자,불꽃,반짝반짝,두근두근,달려,날아,기다려,미소,향기,선물,하루,별빛,햇살,첫사랑,고백,운명,청춘,그리움,낭만,이별 노래,밤하늘,바닷가,유리,멜로디,꽃잎,봄날,문,창문,전화,빗물,하늘색,노란,눈사람,크리스마스,생일,사진,꽃길,달빛,가로등,골목,계절,눈송이,빗소리,반지,왕자,마법,꿈속,모래,발자국,입술,눈동자,뒷모습,미래,여름밤,겨울밤,벚꽃,단풍,꽃다발,리듬,마이크,무대,조명,옥상,놀이터,그네,일기,하트,파랑새,해변,비눗방울,솜사탕";
 const W3 = "자전거,기차,버스,비행기,고양이,강아지,토끼,곰,호랑이,나비,커피,우산,사과,딸기,바나나,초콜릿,사탕,아이스크림,피아노,기타,카메라,신발,모자,거울,시계,풍선,로켓,지구,해바라기,장미,산타,할머니,아빠,월요일,일요일,수박,케이크,라면,우유,택시,지하철,안경,연필,공룡,펭귄,오리,개구리,돌고래,무지개빛,별똥별,동물원,엘리베이터,서울,부산,제주도,네온사인,라디오,영화,드라마,주말,금요일,월급";
 /* 노래방 인기곡 단어 — 노래방에서 많이 부르는 곡의 유명한 후렴·첫 소절에 나오는 말.
    곡 제목은 일부러 뺐어요(제목이 나오면 너무 쉬우니까). 단어는 다른 노래에도 나올 수 있어요.
@@ -774,7 +774,7 @@ function specialAt(i,len,on){
   return ["solo","group","dance"][((i/3)-1)%3];
 }
 function newGame(players){
-  DECK=shuffle(wordPool().slice());
+  DECK=buildDeck();
   G={players:players.map((p,i)=>({id:p.id,name:p.name,color:COLORS[i%MAXP],pos:0,mutedThrough:-1,spect:!!p.spect})),
      round:1,phase:'ready',card:null,holder:null,singAt:0,winner:null,
      len:S.len,special:S.special,timer:S.timer,voice:!!S.voice,voiceTo:S.voiceTo||'all',songs:S.songs||'any',msg:"카드를 뒤집어 게임을 시작하세요!",lastOk:null,
@@ -783,7 +783,25 @@ function newGame(players){
 const songWord=g=>g&&g.songs==='kid'?'동요':g&&g.songs==='pop'?'가요':'노래';
 const P=id=>G.players.find(p=>p.id===id);
 const isMuted=p=>p&&(p.waiting||p.spect||p.mutedThrough>=G.round);
-function drawCard(){if(!DECK.length)DECK=shuffle(wordPool().slice());return DECK.pop()||{w:"사랑",s:1}}
+/* 카드 더미: 최근에 나온 단어는 이 기기에 기억해 두고(새 판·새로고침해도 유지),
+   아직 안 나온 단어부터 뽑아요. 거의 다 나오면 그때 처음부터 다시 섞어요. */
+let RECENT=(()=>{try{return JSON.parse(localStorage.getItem('gtm_recent')||'[]')}catch(e){return []}})();
+function saveRecent(){try{localStorage.setItem('gtm_recent',JSON.stringify(RECENT.slice(-800)))}catch(e){}}
+function buildDeck(){
+  const pool=wordPool(),rs=new Set(RECENT);
+  let fresh=pool.filter(c=>!rs.has(c.w));
+  if(fresh.length<Math.min(10,pool.length)){                 // 거의 다 나왔으면 오래전에 나온 절반만 다시 넣기
+    const keep=new Set(RECENT.slice(-Math.floor(pool.length/2)));
+    RECENT=RECENT.filter(w=>keep.has(w));saveRecent();fresh=pool.filter(c=>!keep.has(c.w));
+  }
+  return shuffle(fresh.length?fresh:pool.slice());
+}
+function drawCard(){
+  if(!DECK.length)DECK=buildDeck();
+  const c=DECK.pop()||{w:"사랑",s:1};
+  RECENT=RECENT.filter(w=>w!==c.w);RECENT.push(c.w);saveRecent();
+  return c;
+}
 
 function actFlip(){
   if(G.phase!=='ready')return;
@@ -824,7 +842,7 @@ function actAdj(id,d){const p=P(id);if(!p)return;p.pos=Math.max(0,Math.min(G.len
   if(p.pos>=G.len&&G.phase!=='over'){G.phase='over';G.winner=p.id;lockGrab();sfx.win()}commit()}
 function actUnmute(id){const p=P(id);if(p){p.mutedThrough=-1;commit()}}
 function actRestart(){G.players.forEach(p=>{p.pos=0;p.mutedThrough=-1;p.waiting=false});endVote();Object.assign(G,{round:1,phase:'ready',card:null,holder:null,winner:null,msg:"새 게임! 카드를 뒤집으세요.",lastOk:null});
-  DECK=shuffle(wordPool().slice());G.len=S.len;G.special=S.special;G.timer=S.timer;G.voice=!!S.voice;G.voiceTo=S.voiceTo||'all';G.songs=S.songs||'any';$('#winOv').classList.remove('on');lockGrab();commit()}
+  DECK=buildDeck();G.len=S.len;G.special=S.special;G.timer=S.timer;G.voice=!!S.voice;G.voiceTo=S.voiceTo||'all';G.songs=S.songs||'any';$('#winOv').classList.remove('on');lockGrab();commit()}
 
 function commit(flip){renderGame(flip);if(MODE==='host'){pushState();rtcSync(G,G.holder===HOSTP&&G.phase==='sing'?HOSTP:'__host')}}
 
